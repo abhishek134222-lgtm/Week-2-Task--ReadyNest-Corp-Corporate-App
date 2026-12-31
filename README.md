@@ -42,6 +42,9 @@ Copy `.env.example` to `.env` and fill in your values:
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (min 8 chars)
 - `GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID`
 
+### Quick Start (Windows)
+Run `run-app.bat` from the repository root after creating `.env`. It loads `.env`, installs `frontend/node_modules` if needed, and starts both the Spring Boot backend and Vite frontend in separate windows.
+
 ### 2. Backend
 ```bash
 cd backend
