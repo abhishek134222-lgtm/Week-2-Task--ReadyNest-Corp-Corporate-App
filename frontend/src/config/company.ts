@@ -17,19 +17,19 @@ export const COMPANY = {
   },
   workAreas: [
     {
-      id: 'apps-software',
-      title: 'Apps & Software',
+      id: 'software-development',
+      title: 'Software Development',
       description: 'Building applications and software systems for organizations and digital workflows.',
-    },
-    {
-      id: 'jobs',
-      title: 'Jobs',
-      description: 'Open roles across our teams, with verified applications on our Careers page.',
     },
     {
       id: 'internships',
       title: 'Internships',
       description: 'Structured internship opportunities hosted on our dedicated internship portal.',
+    },
+    {
+      id: 'training-courses',
+      title: 'Training Courses',
+      description: 'Courses covering Full Stack, Data Analytics, and Cloud & DevOps.',
     },
     {
       id: 'ecommerce',
