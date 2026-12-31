@@ -9,6 +9,7 @@ import {
 } from '../components/motion/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { COMPANY } from '../config/company';
+import { TechMarquee } from '../components/TechMarquee';
 
 const AREA_ICONS = [Code2, Briefcase, GraduationCap, ShoppingBag];
 
@@ -98,6 +99,9 @@ export function HomePage() {
             })}
           </StaggerList>
         </div>
+
+        {/* Continuous Languages & Technologies Strip */}
+        <TechMarquee />
 
         {/* Service Rows */}
         <div className="space-y-6">
