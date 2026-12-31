@@ -15,3 +15,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByStatusOrderByCreatedAtDesc(AccountStatus status);
     List<User> findAllByOrderByCreatedAtDesc();
 }
+

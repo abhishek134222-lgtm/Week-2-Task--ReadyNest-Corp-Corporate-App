@@ -50,3 +50,4 @@ public class CustomUserDetails implements UserDetails {
         return user.isActive() && user.getStatus() == AccountStatus.ACTIVE;
     }
 }
+

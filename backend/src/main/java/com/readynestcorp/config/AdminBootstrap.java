@@ -64,3 +64,4 @@ public class AdminBootstrap implements CommandLineRunner {
         log.info("Bootstrapped initial ADMIN user: {}", normalizedEmail);
     }
 }
+
