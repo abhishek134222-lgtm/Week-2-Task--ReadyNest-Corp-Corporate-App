@@ -80,12 +80,28 @@ public class UserService {
     }
 
     @Transactional
+    public UserResponse updateUserDetails(Long id, UpdateProfileRequest request, Long currentUserId) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getRole() == Role.ADMIN && !id.equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot edit another admin account");
+        }
+        user.setFullName(request.fullName().trim());
+        user.setJobTitle(trimOrNull(request.jobTitle()));
+        user.setDepartment(trimOrNull(request.department()));
+        return UserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional
     public UserResponse updateRole(Long id, Role newRole, Long currentUserId) {
         if (id.equals(currentUserId) && newRole != Role.ADMIN) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot demote your own admin account");
         }
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getRole() == Role.ADMIN && !id.equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot change another admin's role");
+        }
         user.setRole(newRole);
         user.setTokenVersion(user.getTokenVersion() + 1);
         return UserResponse.from(userRepository.save(user));
@@ -98,6 +114,9 @@ public class UserService {
         }
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getRole() == Role.ADMIN && !id.equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot deactivate another admin account");
+        }
         user.setActive(active);
         if (!active) {
             user.setTokenVersion(user.getTokenVersion() + 1);
@@ -110,8 +129,10 @@ public class UserService {
         if (id.equals(currentUserId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot delete your own account");
         }
-        if (!userRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot delete another admin account");
         }
         userRepository.deleteById(id);
     }

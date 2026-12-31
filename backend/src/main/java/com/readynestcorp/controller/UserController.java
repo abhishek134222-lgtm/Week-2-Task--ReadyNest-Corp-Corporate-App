@@ -58,6 +58,16 @@ public class UserController {
         return userService.rejectUser(id, principal.getRole());
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse updateUserDetails(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateProfileRequest request,
+            @AuthenticationPrincipal CustomUserDetails principal
+    ) {
+        return userService.updateUserDetails(id, request, principal.getId());
+    }
+
     @PatchMapping("/{id}/role")
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateRole(

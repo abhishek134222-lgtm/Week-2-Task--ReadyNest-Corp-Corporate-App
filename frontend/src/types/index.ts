@@ -116,3 +116,24 @@ export interface JobApplication {
   status: ApplicationStatus;
   createdAt: string;
 }
+
+export type ProfileRequestType = 'DETAILS_UPDATE' | 'PASSWORD_RESET';
+export type ProfileRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface ProfileChangeRequest {
+  id: number;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  requestType: ProfileRequestType;
+  requestedFullName?: string | null;
+  requestedJobTitle?: string | null;
+  requestedDepartment?: string | null;
+  reason: string;
+  status: ProfileRequestStatus;
+  reviewedByName?: string | null;
+  reviewComment?: string | null;
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Globe, LogOut, Moon, Sun, User as UserIcon } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch, ApiError } from '../lib/api';
+import type { ProfileChangeRequest, ProfileRequestType } from '../types';
 import { CopyButton, ProgressButton, RubberDrawer } from './motion/MotionPrimitives';
 
 export interface DashboardTab {
@@ -33,6 +34,8 @@ export function DashboardLayout({
   const navigate = useNavigate();
   const reduced = useReducedMotion();
 
+  const isAdmin = user?.role === 'ADMIN';
+
   const [profileOpen, setProfileOpen] = useState(false);
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [jobTitle, setJobTitle] = useState(user?.jobTitle ?? '');
@@ -42,6 +45,30 @@ export function DashboardLayout({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [changingPw, setChangingPw] = useState(false);
+
+  const [reqType, setReqType] = useState<ProfileRequestType>('DETAILS_UPDATE');
+  const [reqName, setReqName] = useState('');
+  const [reqTitle, setReqTitle] = useState('');
+  const [reqDept, setReqDept] = useState('');
+  const [reqReason, setReqReason] = useState('');
+  const [reqBusy, setReqBusy] = useState(false);
+  const [myRequests, setMyRequests] = useState<ProfileChangeRequest[]>([]);
+
+  const loadMyRequests = useCallback(async () => {
+    if (!token || isAdmin) return;
+    try {
+      const data = await apiFetch<ProfileChangeRequest[]>('/api/profile-requests/me', { token });
+      setMyRequests(data);
+    } catch {
+      // ignore
+    }
+  }, [token, isAdmin]);
+
+  useEffect(() => {
+    if (profileOpen && !isAdmin) {
+      void loadMyRequests();
+    }
+  }, [profileOpen, isAdmin, loadMyRequests]);
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -63,6 +90,43 @@ export function DashboardLayout({
       });
     } finally {
       setSavingProfile(false);
+    }
+  };
+
+  const handleSubmitRequest = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setReqBusy(true);
+    try {
+      await apiFetch('/api/profile-requests', {
+        method: 'POST',
+        token,
+        body: JSON.stringify({
+          requestType: reqType,
+          requestedFullName: reqType === 'DETAILS_UPDATE' ? reqName || undefined : undefined,
+          requestedJobTitle: reqType === 'DETAILS_UPDATE' ? reqTitle || undefined : undefined,
+          requestedDepartment: reqType === 'DETAILS_UPDATE' ? reqDept || undefined : undefined,
+          reason: reqReason,
+        }),
+      });
+      setReqName('');
+      setReqTitle('');
+      setReqDept('');
+      setReqReason('');
+      pushToast({
+        title: 'Request submitted to Admin',
+        description: 'An administrator will review your request.',
+        variant: 'success',
+      });
+      await loadMyRequests();
+    } catch (err) {
+      pushToast({
+        title: 'Request failed',
+        description: err instanceof ApiError ? err.message : 'Could not submit request',
+        variant: 'error',
+      });
+    } finally {
+      setReqBusy(false);
     }
   };
 
@@ -203,6 +267,10 @@ export function DashboardLayout({
         <div className="space-y-6">
           <div className="rounded-2xl border border-slate-200 dark:border-white/10 p-4 space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
+              <span className="text-slate-500 dark:text-slate-400">Name</span>
+              <span className="font-semibold">{user?.fullName}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500 dark:text-slate-400">Email</span>
               <div className="flex items-center gap-2">
                 <span className="font-semibold">{user?.email}</span>
@@ -213,42 +281,131 @@ export function DashboardLayout({
               <span className="text-slate-500 dark:text-slate-400">Role</span>
               <span className="font-semibold">{user?.role}</span>
             </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 dark:text-slate-400">Job Title</span>
+              <span className="font-semibold">{user?.jobTitle || '—'}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 dark:text-slate-400">Department</span>
+              <span className="font-semibold">{user?.department || '—'}</span>
+            </div>
           </div>
 
-          <form onSubmit={handleSaveProfile} className="space-y-3">
-            <h3 className="text-sm font-bold">Update Profile</h3>
-            <input
-              type="text"
-              required
-              minLength={2}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Full Name"
-              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
-              placeholder="Job Title"
-              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              placeholder="Department"
-              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-            />
-            <ProgressButton
-              type="submit"
-              loading={savingProfile}
-              loadingText="Saving..."
-              className="w-full rounded-xl px-4 py-2 text-sm font-semibold bg-indigo-600 text-white"
-            >
-              Save Profile
-            </ProgressButton>
-          </form>
+          {isAdmin ? (
+            <form onSubmit={handleSaveProfile} className="space-y-3">
+              <h3 className="text-sm font-bold">Update Admin Profile</h3>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Full Name"
+                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                placeholder="Job Title"
+                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                placeholder="Department"
+                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              />
+              <ProgressButton
+                type="submit"
+                loading={savingProfile}
+                loadingText="Saving..."
+                className="w-full rounded-xl px-4 py-2 text-sm font-semibold bg-indigo-600 text-white"
+              >
+                Save Profile
+              </ProgressButton>
+            </form>
+          ) : (
+            <div className="space-y-4">
+              <form onSubmit={handleSubmitRequest} className="space-y-3">
+                <h3 className="text-sm font-bold">Request Change from Admin</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Account details can only be edited by an Admin. Submit a request below.
+                </p>
+                <select
+                  value={reqType}
+                  onChange={(e) => setReqType(e.target.value as ProfileRequestType)}
+                  className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                >
+                  <option value="DETAILS_UPDATE">Update Profile Details</option>
+                  <option value="PASSWORD_RESET">Request Password Reset</option>
+                </select>
+                {reqType === 'DETAILS_UPDATE' && (
+                  <>
+                    <input
+                      type="text"
+                      value={reqName}
+                      onChange={(e) => setReqName(e.target.value)}
+                      placeholder="New Full Name (optional)"
+                      className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={reqTitle}
+                      onChange={(e) => setReqTitle(e.target.value)}
+                      placeholder="New Job Title (optional)"
+                      className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={reqDept}
+                      onChange={(e) => setReqDept(e.target.value)}
+                      placeholder="New Department (optional)"
+                      className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    />
+                  </>
+                )}
+                <textarea
+                  required
+                  minLength={5}
+                  rows={2}
+                  value={reqReason}
+                  onChange={(e) => setReqReason(e.target.value)}
+                  placeholder="Reason for request..."
+                  className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                />
+                <ProgressButton
+                  type="submit"
+                  loading={reqBusy}
+                  loadingText="Submitting..."
+                  className="w-full rounded-xl px-4 py-2 text-sm font-semibold bg-indigo-600 text-white"
+                >
+                  Submit Request
+                </ProgressButton>
+              </form>
+
+              {myRequests.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-white/10">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    My Requests
+                  </h4>
+                  {myRequests.slice(0, 5).map((r) => (
+                    <div
+                      key={r.id}
+                      className="rounded-xl border border-slate-200 dark:border-white/10 p-2.5 text-xs space-y-0.5"
+                    >
+                      <div className="flex items-center justify-between font-semibold">
+                        <span>{r.requestType.replace('_', ' ')}</span>
+                        <span>{r.status}</span>
+                      </div>
+                      <p className="text-slate-500">{r.reason}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <form onSubmit={handleChangePassword} className="space-y-3 pt-4 border-t border-slate-200 dark:border-white/10">
             <h3 className="text-sm font-bold">Change Password</h3>

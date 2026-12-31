@@ -27,10 +27,14 @@ class AuthAndPermissionTests {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.readynestcorp.repository.ProfileChangeRequestRepository profileRequestRepository;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void cleanNonAdminUsers() {
+        profileRequestRepository.deleteAll();
         userRepository.findAll().stream()
                 .filter(u -> u.getRole() != Role.ADMIN)
                 .forEach(u -> userRepository.deleteById(u.getId()));
@@ -195,5 +199,81 @@ class AuthAndPermissionTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"ratelimit@readynestcorp.test\",\"password\":\"WrongPass123!\"}"))
                 .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void onlyAdminEditsDetailsAndEmployeesUseChangeRequests() throws Exception {
+        String adminToken = loginAndGetToken("admin@readynestcorp.test", "AdminPass123!");
+
+        MvcResult empRes = mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"Priya Emp","email":"priya@readynestcorp.test","password":"Password123!","role":"EMPLOYEE","department":"Ops"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long empId = objectMapper.readTree(empRes.getResponse().getContentAsString()).get("id").asLong();
+
+        MvcResult admin2Res = mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"Second Admin","email":"admin2@readynestcorp.test","password":"Password123!","role":"ADMIN"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long admin2Id = objectMapper.readTree(admin2Res.getResponse().getContentAsString()).get("id").asLong();
+
+        String empToken = loginAndGetToken("priya@readynestcorp.test", "Password123!");
+
+        // Employee cannot directly edit /api/auth/me
+        mockMvc.perform(put("/api/auth/me")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\":\"Hacked\",\"jobTitle\":\"CEO\",\"department\":\"Exec\"}"))
+                .andExpect(status().isForbidden());
+
+        // Admin cannot edit or delete another Admin
+        mockMvc.perform(put("/api/users/" + admin2Id)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\":\"Modified\",\"jobTitle\":\"X\",\"department\":\"Y\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/users/" + admin2Id)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isForbidden());
+
+        // Admin can edit employee directly
+        mockMvc.perform(put("/api/users/" + empId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\":\"Priya Updated\",\"jobTitle\":\"Analyst\",\"department\":\"Product\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Priya Updated"));
+
+        // Employee submits a detail change request and Admin approves it
+        MvcResult reqRes = mockMvc.perform(post("/api/profile-requests")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"requestType":"DETAILS_UPDATE","requestedJobTitle":"Senior Analyst","reason":"Promotion update"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andReturn();
+        long reqId = objectMapper.readTree(reqRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(patch("/api/profile-requests/" + reqId + "/decide")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"APPROVED\",\"reviewComment\":\"Updated\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + empToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.jobTitle").value("Senior Analyst"));
     }
 }

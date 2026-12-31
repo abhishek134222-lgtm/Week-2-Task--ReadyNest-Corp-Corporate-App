@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Check, UserCheck, X as XIcon } from 'lucide-react';
+import { Check, Pencil, UserCheck, X as XIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiFetch, ApiError } from '../../lib/api';
-import type { Role, User } from '../../types';
+import type { ProfileChangeRequest, Role, User } from '../../types';
 import {
+  GlassModal,
   HoldToConfirmButton,
   ProgressButton,
   SkeletonBlock,
@@ -16,6 +17,7 @@ export function UsersTab() {
   const { pushToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<User[]>([]);
+  const [requests, setRequests] = useState<ProfileChangeRequest[]>([]);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,6 +25,14 @@ export function UsersTab() {
   const [role, setRole] = useState<Role>('EMPLOYEE');
   const [department, setDepartment] = useState('');
   const [creating, setCreating] = useState(false);
+
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editTitle, setEditTitle] = useState('');
+  const [editDept, setEditDept] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+
+  const [resetPasswords, setResetPasswords] = useState<Record<number, string>>({});
 
   const isAdmin = currentUser?.role === 'ADMIN';
 
@@ -32,6 +42,10 @@ export function UsersTab() {
     try {
       const data = await apiFetch<User[]>('/api/users', { token });
       setUsers(data);
+      if (isAdmin) {
+        const reqs = await apiFetch<ProfileChangeRequest[]>('/api/profile-requests', { token });
+        setRequests(reqs);
+      }
     } catch (err) {
       pushToast({
         title: 'Failed to load users',
@@ -41,7 +55,7 @@ export function UsersTab() {
     } finally {
       setLoading(false);
     }
-  }, [token, pushToast]);
+  }, [token, isAdmin, pushToast]);
 
   useEffect(() => {
     void loadUsers();
@@ -77,6 +91,70 @@ export function UsersTab() {
       });
     } finally {
       setCreating(false);
+    }
+  };
+
+  const openEditModal = (u: User) => {
+    setEditingUser(u);
+    setEditName(u.fullName);
+    setEditTitle(u.jobTitle ?? '');
+    setEditDept(u.department ?? '');
+  };
+
+  const handleSaveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token || !editingUser) return;
+    setEditSaving(true);
+    try {
+      await apiFetch(`/api/users/${editingUser.id}`, {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({
+          fullName: editName,
+          jobTitle: editTitle || undefined,
+          department: editDept || undefined,
+        }),
+      });
+      pushToast({ title: 'User details updated', variant: 'success' });
+      setEditingUser(null);
+      await loadUsers();
+    } catch (err) {
+      pushToast({
+        title: 'Update failed',
+        description: err instanceof ApiError ? err.message : undefined,
+        variant: 'error',
+      });
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleDecideRequest = async (
+    req: ProfileChangeRequest,
+    status: 'APPROVED' | 'REJECTED'
+  ) => {
+    if (!token) return;
+    const newPassword = resetPasswords[req.id];
+    try {
+      await apiFetch(`/api/profile-requests/${req.id}/decide`, {
+        method: 'PATCH',
+        token,
+        body: JSON.stringify({
+          status,
+          newPassword:
+            status === 'APPROVED' && req.requestType === 'PASSWORD_RESET'
+              ? newPassword
+              : undefined,
+        }),
+      });
+      pushToast({ title: `Request ${status.toLowerCase()}`, variant: 'success' });
+      await loadUsers();
+    } catch (err) {
+      pushToast({
+        title: 'Action failed',
+        description: err instanceof ApiError ? err.message : undefined,
+        variant: 'error',
+      });
     }
   };
 
@@ -149,6 +227,7 @@ export function UsersTab() {
   }
 
   const pending = users.filter((u) => u.status === 'PENDING');
+  const pendingRequests = requests.filter((r) => r.status === 'PENDING');
 
   return (
     <div className="space-y-6">
@@ -180,6 +259,65 @@ export function UsersTab() {
                   <button
                     type="button"
                     onClick={() => handleReject(u.id)}
+                    className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white"
+                  >
+                    <XIcon className="w-3.5 h-3.5" />
+                    Reject
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {isAdmin && pendingRequests.length > 0 && (
+        <div className="rounded-3xl border border-indigo-200/80 dark:border-sky-400/25 bg-indigo-50/70 dark:bg-sky-950/30 p-5 space-y-3">
+          <h2 className="text-base font-bold">
+            Profile &amp; Password Requests ({pendingRequests.length})
+          </h2>
+          <div className="space-y-2.5">
+            {pendingRequests.map((r) => (
+              <div
+                key={r.id}
+                className="rounded-2xl bg-white/90 dark:bg-slate-900/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="text-xs space-y-1">
+                  <p className="font-bold">
+                    {r.userName} ({r.userEmail}) &bull; {r.requestType.replace('_', ' ')}
+                  </p>
+                  {r.requestType === 'DETAILS_UPDATE' && (
+                    <p className="text-slate-600 dark:text-slate-300">
+                      Requested: {r.requestedFullName || '—'} / {r.requestedJobTitle || '—'} /{' '}
+                      {r.requestedDepartment || '—'}
+                    </p>
+                  )}
+                  <p className="text-slate-500">Reason: {r.reason}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {r.requestType === 'PASSWORD_RESET' && (
+                    <input
+                      type="password"
+                      minLength={8}
+                      value={resetPasswords[r.id] || ''}
+                      onChange={(e) =>
+                        setResetPasswords((prev) => ({ ...prev, [r.id]: e.target.value }))
+                      }
+                      placeholder="New password (min 8)"
+                      className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDecideRequest(r, 'APPROVED')}
+                    className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDecideRequest(r, 'REJECTED')}
                     className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white"
                   >
                     <XIcon className="w-3.5 h-3.5" />
@@ -268,6 +406,7 @@ export function UsersTab() {
           <tbody className="divide-y divide-slate-100 dark:divide-white/5">
             {users.map((u) => {
               const isSelf = u.id === currentUser?.id;
+              const isOtherAdmin = u.role === 'ADMIN' && !isSelf;
               return (
                 <tr key={u.id}>
                   <td className="py-2.5 pr-4 font-semibold">{u.fullName}</td>
@@ -276,20 +415,32 @@ export function UsersTab() {
                   <td className="py-2.5 pr-4">{u.status}</td>
                   {isAdmin && (
                     <td className="py-2.5 pr-4">
-                      {!isSelf ? (
+                      {!isSelf && !isOtherAdmin ? (
                         <SquashToggle
                           checked={u.active}
                           label={`Toggle ${u.fullName} active`}
                           onChange={() => handleToggleActive(u)}
                         />
                       ) : (
-                        <span className="text-xs text-slate-400">Self</span>
+                        <span className="text-xs text-slate-400">
+                          {isSelf ? 'Self' : 'Protected'}
+                        </span>
                       )}
                     </td>
                   )}
                   {isAdmin && (
-                    <td className="py-2.5">
-                      {!isSelf && (
+                    <td className="py-2.5 flex items-center gap-2">
+                      {!isOtherAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(u)}
+                          className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                      )}
+                      {!isSelf && !isOtherAdmin && (
                         <HoldToConfirmButton
                           label="Delete"
                           onConfirm={() => handleDelete(u.id)}
@@ -303,6 +454,51 @@ export function UsersTab() {
           </tbody>
         </table>
       </div>
+
+      <GlassModal
+        open={editingUser !== null}
+        onClose={() => setEditingUser(null)}
+        title={editingUser ? `Edit ${editingUser.fullName}` : 'Edit User'}
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-3">
+          <div>
+            <label className="block text-xs font-semibold mb-1">Full Name</label>
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Job Title</label>
+            <input
+              type="text"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Department</label>
+            <input
+              type="text"
+              value={editDept}
+              onChange={(e) => setEditDept(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+          <ProgressButton
+            type="submit"
+            loading={editSaving}
+            className="w-full rounded-xl px-4 py-2 text-sm font-semibold bg-indigo-600 text-white"
+          >
+            Save Details
+          </ProgressButton>
+        </form>
+      </GlassModal>
     </div>
   );
 }
