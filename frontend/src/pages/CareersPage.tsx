@@ -194,16 +194,16 @@ export function CareersPage() {
         subtitle="Explore open positions across our engineering and operations teams."
       />
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-        <div className="rounded-2xl border border-indigo-200/80 dark:border-sky-400/20 bg-indigo-50/80 dark:bg-sky-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-700 dark:text-slate-200">
+      <section className="max-w-[88rem] mx-auto px-4 sm:px-8 py-[clamp(2.5rem,5vw,4rem)] space-y-6">
+        <div className="rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-6 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-sm font-medium text-[#0a0a0a] dark:text-slate-200">
             Looking for an internship? Visit the ReadyNestCorp internship portal.
           </p>
           <a
             href={COMPANY.links.internship}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
+            className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold bg-[#4f46e5] hover:bg-indigo-600 text-white"
           >
             <span>internship.readynest.in</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -211,13 +211,13 @@ export function CareersPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#0a0a0a] dark:text-white">
             Open Positions {!loading && `(${filtered.length})`}
           </h2>
           <div className="flex items-center gap-2">
             {searchOpen ? (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 px-3 py-1.5">
-                <Search className="w-4 h-4 text-slate-400" />
+              <div className="flex items-center gap-2 rounded-full border border-[#e6e5e2] dark:border-white/15 bg-white dark:bg-slate-900 px-4 py-2">
+                <Search className="w-4 h-4 text-[#8d8d8d]" />
                 <input
                   type="search"
                   autoFocus
@@ -231,7 +231,7 @@ export function CareersPage() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 dark:hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e5e2] dark:border-white/15 bg-[#f1f0ee] dark:bg-white/5 px-4 py-2 text-sm font-medium hover:bg-[#e6e5e2] dark:hover:bg-white/10"
               >
                 <Search className="w-4 h-4" />
                 <span>Search roles</span>
@@ -246,24 +246,24 @@ export function CareersPage() {
             <SkeletonBlock className="h-28 w-full" />
           </div>
         ) : loadError ? (
-          <div className="rounded-2xl border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/40 p-5 text-sm text-amber-800 dark:text-amber-200">
+          <div className="rounded-[2rem] border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/40 p-5 text-sm text-amber-800 dark:text-amber-200">
             {loadError}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/70 p-8 text-center text-sm text-slate-600 dark:text-slate-400">
+          <div className="rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-8 text-center text-sm text-[#8d8d8d]">
             No open positions match your search right now. Check back soon or reach out via Contact.
           </div>
         ) : (
           <StaggerList className="space-y-4">
             {filtered.map((job) => (
               <StaggerItem key={job.id}>
-                <div className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl p-6 space-y-4 shadow-sm">
+                <div className="rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-6 sm:p-8 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-xl font-bold tracking-[-0.02em] text-[#0a0a0a] dark:text-white">
                         {job.title}
                       </h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#8d8d8d]">
                         <span className="inline-flex items-center gap-1">
                           <Briefcase className="w-3.5 h-3.5" />
                           {job.department}
@@ -272,7 +272,7 @@ export function CareersPage() {
                           <MapPin className="w-3.5 h-3.5" />
                           {job.location}
                         </span>
-                        <span className="rounded-full px-2.5 py-0.5 bg-indigo-50 dark:bg-sky-950/60 text-indigo-700 dark:text-sky-300 font-semibold">
+                        <span className="rounded-full px-3 py-0.5 bg-white dark:bg-white/10 text-[#4f46e5] dark:text-indigo-300 font-semibold border border-[#e6e5e2] dark:border-white/10">
                           {job.employmentType.replace('_', ' ')}
                         </span>
                       </div>
@@ -280,13 +280,13 @@ export function CareersPage() {
                     <button
                       type="button"
                       onClick={() => openApplyModal(job)}
-                      className="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                      className="shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-600 text-white shadow-sm"
                     >
                       Apply Now
                     </button>
                   </div>
 
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-sm text-[#0a0a0a]/80 dark:text-slate-300 leading-relaxed">
                     {job.description}
                   </p>
 
