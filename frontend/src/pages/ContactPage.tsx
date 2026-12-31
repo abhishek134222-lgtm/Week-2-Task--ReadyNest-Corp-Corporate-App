@@ -69,6 +69,24 @@ export function ContactPage() {
             </div>
             <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex flex-col gap-2 text-xs font-semibold">
               <a
+                href={COMPANY.links.internship}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-sky-400 hover:underline"
+              >
+                <span>internship.readynest.in</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={COMPANY.links.learn}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-sky-400 hover:underline"
+              >
+                <span>learn.readynest.in</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
                 href={COMPANY.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
