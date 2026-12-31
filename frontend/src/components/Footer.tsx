@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
+import { ExternalLink, Mail, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
+import { COMPANY } from '../config/company';
 
 export function Footer() {
   return (
@@ -8,8 +10,20 @@ export function Footer() {
         <div className="space-y-3">
           <Logo />
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
-            ReadyNestCorp builds reliable enterprise software, workforce operations systems, and cloud-ready digital platforms.
+            {COMPANY.tagline}
           </p>
+          <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 pt-1">
+            <p className="flex items-start gap-2">
+              <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-600 dark:text-sky-400" />
+              <span>{COMPANY.contact.address}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-sky-400" />
+              <a href={`mailto:${COMPANY.contact.email}`} className="hover:underline">
+                {COMPANY.contact.email}
+              </a>
+            </p>
+          </div>
         </div>
 
         <div>
@@ -42,26 +56,62 @@ export function Footer() {
 
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-            Workforce Portal
+            Platforms &amp; Social
           </h3>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link to="/login" className="text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400">
-                Employee Sign In
-              </Link>
+              <a
+                href={COMPANY.links.internship}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400"
+              >
+                <span>Internships</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </li>
             <li>
-              <Link to="/register" className="text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400">
-                Create Employee Account
-              </Link>
+              <a
+                href={COMPANY.links.learn}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400"
+              >
+                <span>Learning Platform</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </li>
+            <li>
+              <a
+                href={COMPANY.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400"
+              >
+                <span>LinkedIn</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </li>
+            <li>
+              <a
+                href={COMPANY.links.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400"
+              >
+                <span>Instagram</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 border-t border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-        <p>&copy; {new Date().getFullYear()} ReadyNestCorp. All rights reserved.</p>
-        <p>Built with Spring Boot, React &amp; Tailwind CSS.</p>
+        <p>&copy; {new Date().getFullYear()} {COMPANY.name}. All rights reserved.</p>
+        <Link to="/login" className="hover:underline">
+          Workforce Portal Login
+        </Link>
       </div>
     </footer>
   );

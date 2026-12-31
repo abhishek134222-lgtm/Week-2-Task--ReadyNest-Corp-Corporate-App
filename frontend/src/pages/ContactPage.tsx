@@ -3,7 +3,8 @@ import { PublicLayout, ParallaxPageHeader } from '../components/PublicLayout';
 import { ProgressButton } from '../components/motion/MotionPrimitives';
 import { apiFetch, ApiError } from '../lib/api';
 import { useToast } from '../context/ToastContext';
-import { CheckCircle2, Mail } from 'lucide-react';
+import { COMPANY } from '../config/company';
+import { CheckCircle2, ExternalLink, Mail, MapPin } from 'lucide-react';
 
 export function ContactPage() {
   const { pushToast } = useToast();
@@ -48,12 +49,48 @@ export function ContactPage() {
     <PublicLayout>
       <ParallaxPageHeader
         eyebrow="Contact"
-        title="Get in touch with ReadyNestCorp."
+        title={`Get in touch with ${COMPANY.name}.`}
         subtitle="Send an enquiry directly to our team. No account is required."
       />
 
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-        <div className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl p-6 sm:p-8 shadow-sm">
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl p-6 space-y-5 h-fit">
+          <h2 className="text-lg font-bold text-slate-950 dark:text-white">Office &amp; Channels</h2>
+          <div className="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-indigo-600 dark:text-sky-400 shrink-0 mt-1" />
+              <span>{COMPANY.contact.address}</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4 text-indigo-600 dark:text-sky-400 shrink-0" />
+              <a href={`mailto:${COMPANY.contact.email}`} className="hover:underline">
+                {COMPANY.contact.email}
+              </a>
+            </div>
+            <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex flex-col gap-2 text-xs font-semibold">
+              <a
+                href={COMPANY.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-sky-400 hover:underline"
+              >
+                <span>LinkedIn</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={COMPANY.links.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-sky-400 hover:underline"
+              >
+                <span>Instagram</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-2 rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl p-6 sm:p-8 shadow-sm">
           {submitted ? (
             <div className="text-center py-8 space-y-3">
               <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
@@ -75,7 +112,7 @@ export function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 <Mail className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
-                <span>General &amp; Business Enquiries</span>
+                <span>Send an Enquiry</span>
               </div>
 
               {error && (

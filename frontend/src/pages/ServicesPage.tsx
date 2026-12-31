@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Code2, Cloud, Database, Shield, ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, Code2, ExternalLink, GraduationCap, ShoppingBag } from 'lucide-react';
 import { PublicLayout, ParallaxPageHeader } from '../components/PublicLayout';
 import {
   GlassModal,
@@ -8,70 +8,27 @@ import {
   StaggerList,
   TiltCard,
 } from '../components/motion/MotionPrimitives';
+import { COMPANY } from '../config/company';
 
-interface ServiceItem {
-  id: string;
-  title: string;
-  summary: string;
-  details: string;
-  deliverables: string[];
-  icon: typeof Code2;
-}
+type ServiceConfig = (typeof COMPANY.services)[number];
 
-const SERVICES: ServiceItem[] = [
-  {
-    id: 'platform-eng',
-    title: 'Custom Web & API Platforms',
-    summary: 'Full-stack TypeScript and Java Spring Boot applications engineered for reliability.',
-    details:
-      'We architect modular backend services paired with responsive, accessible React interfaces that perform smoothly across desktop and mobile.',
-    deliverables: ['RESTful API design', 'Role-based access control', 'Automated integration tests'],
-    icon: Code2,
-  },
-  {
-    id: 'data-systems',
-    title: 'PostgreSQL Data Modeling',
-    summary: 'Structured relational schemas and transactional integrity for business-critical workflows.',
-    details:
-      'From workforce attendance logs to multi-team project tracking, we design normalized schemas that keep data consistent and auditable.',
-    deliverables: ['Schema design & indexing', 'Transactional validation', 'Audit-ready records'],
-    icon: Database,
-  },
-  {
-    id: 'cloud-deploy',
-    title: 'Cloud Deployment & Containers',
-    summary: 'Containerized Spring Boot services and edge-ready frontend builds.',
-    details:
-      'Clean Docker builds, environment-driven configuration, and zero-downtime health checks so applications stay resilient.',
-    deliverables: ['Multi-stage Dockerfiles', 'Environment configuration', 'Health monitoring'],
-    icon: Cloud,
-  },
-  {
-    id: 'app-security',
-    title: 'Application Security Hardening',
-    summary: 'Stateless JWT authentication, BCrypt hashing, and server-side policy enforcement.',
-    details:
-      'We enforce authorization on every endpoint, rate-limit sensitive public forms, and verify external identity tokens on the server.',
-    deliverables: ['Token session invalidation', 'Rate-limited endpoints', 'Server-side authorization'],
-    icon: Shield,
-  },
-];
+const SERVICE_ICONS = [Code2, GraduationCap, BookOpen, ShoppingBag];
 
 export function ServicesPage() {
-  const [selected, setSelected] = useState<ServiceItem | null>(null);
+  const [selected, setSelected] = useState<ServiceConfig | null>(null);
 
   return (
     <PublicLayout>
       <ParallaxPageHeader
         eyebrow="Services"
-        title="Focused engineering services built for production reliability."
-        subtitle="Select any service below to inspect deliverables and architecture standards."
+        title="Software development, internships, training courses, and e-commerce."
+        subtitle="Explore our core offerings or follow the links below for dedicated portals."
       />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <StaggerList className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {SERVICES.map((svc) => {
-            const Icon = svc.icon;
+          {COMPANY.services.map((svc, idx) => {
+            const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
             return (
               <StaggerItem key={svc.id}>
                 <TiltCard className="h-full rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl p-6 flex flex-col justify-between shadow-sm">
@@ -85,7 +42,7 @@ export function ServicesPage() {
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
+                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setSelected(svc)}
@@ -94,6 +51,26 @@ export function ServicesPage() {
                       <span>View details</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
+
+                    {'externalUrl' in svc ? (
+                      <a
+                        href={svc.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-sky-400"
+                      >
+                        <span>{svc.linkLabel}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    ) : (
+                      <Link
+                        to={svc.internalTo}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-sky-400"
+                      >
+                        <span>{svc.linkLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
                   </div>
                 </TiltCard>
               </StaggerItem>
@@ -112,25 +89,27 @@ export function ServicesPage() {
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {selected.details}
             </p>
-            <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                Key Deliverables
-              </h3>
-              <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-200 list-disc list-inside">
-                {selected.deliverables.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            </div>
             <div className="pt-2">
-              <Link
-                to="/contact"
-                onClick={() => setSelected(null)}
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
-              >
-                <span>Start an Enquiry</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              {'externalUrl' in selected ? (
+                <a
+                  href={selected.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
+                >
+                  <span>{selected.linkLabel}</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              ) : (
+                <Link
+                  to={selected.internalTo}
+                  onClick={() => setSelected(null)}
+                  className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
+                >
+                  <span>{selected.linkLabel}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
             </div>
           </div>
         )}

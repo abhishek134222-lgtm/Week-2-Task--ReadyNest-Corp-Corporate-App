@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Briefcase, MapPin, Search, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Briefcase, MapPin, Search, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
 import { PublicLayout, ParallaxPageHeader } from '../components/PublicLayout';
 import {
   AccordionItem,
@@ -11,6 +11,7 @@ import {
 } from '../components/motion/MotionPrimitives';
 import { apiFetch, ApiError } from '../lib/api';
 import { useToast } from '../context/ToastContext';
+import { COMPANY } from '../config/company';
 import type { JobOpening } from '../types';
 
 declare global {
@@ -194,6 +195,21 @@ export function CareersPage() {
       />
 
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+        <div className="rounded-2xl border border-indigo-200/80 dark:border-sky-400/20 bg-indigo-50/80 dark:bg-sky-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-700 dark:text-slate-200">
+            Looking for an internship? Visit the ReadyNestCorp internship portal.
+          </p>
+          <a
+            href={COMPANY.links.internship}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            <span>internship.readynest.in</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold text-slate-950 dark:text-white">
             Open Positions {!loading && `(${filtered.length})`}
@@ -371,3 +387,4 @@ export function CareersPage() {
     </PublicLayout>
   );
 }
+
