@@ -31,29 +31,29 @@ export function ServicesPage() {
             const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
             return (
               <StaggerItem key={svc.id}>
-                <TiltCard className="h-full rounded-[2rem] border border-white/15 bg-[#0d020c]/75 backdrop-blur-xl p-7 sm:p-9 flex flex-col justify-between shadow-lg">
+                <TiltCard className="h-full rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-7 sm:p-9 flex flex-col justify-between shadow-sm">
                   <div>
                     <div className="flex items-center justify-between mb-6">
-                      <div className="w-11 h-11 rounded-2xl bg-[#4f46e5]/30 text-indigo-200 flex items-center justify-center">
+                      <div className="w-11 h-11 rounded-2xl bg-[#4f46e5]/12 text-[#4f46e5] dark:text-indigo-400 flex items-center justify-center">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="text-xs font-semibold tracking-[0.14em] text-slate-300">
+                      <span className="text-xs font-semibold tracking-[0.14em] text-[#8d8d8d]">
                         0{idx + 1}
                       </span>
                     </div>
-                    <h2 className="text-2xl font-bold tracking-[-0.02em] text-white">
+                    <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#0a0a0a] dark:text-white">
                       {svc.title}
                     </h2>
-                    <p className="mt-2 text-sm text-slate-200 leading-relaxed">
+                    <p className="mt-2 text-sm text-[#8d8d8d] dark:text-slate-300 leading-relaxed">
                       {svc.summary}
                     </p>
                   </div>
 
-                  <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-8 pt-5 border-t border-[#e6e5e2] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setSelected(svc)}
-                      className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-white/10 border border-white/20 text-white hover:border-indigo-400 focus:outline-none"
+                      className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-white dark:bg-white/10 border border-[#e6e5e2] dark:border-white/15 text-[#0a0a0a] dark:text-white hover:border-[#4f46e5] focus:outline-none"
                     >
                       <span>View details</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -64,7 +64,7 @@ export function ServicesPage() {
                         href={svc.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-white text-[#0a0a0a] hover:bg-slate-200"
+                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-[#0a0a0a] dark:bg-white text-white dark:text-[#0a0a0a] hover:opacity-90"
                       >
                         <span>{svc.linkLabel}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -72,7 +72,7 @@ export function ServicesPage() {
                     ) : (
                       <Link
                         to={svc.internalTo}
-                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-[#4f46e5] text-white hover:bg-indigo-500"
+                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-[#4f46e5] text-white hover:bg-indigo-600"
                       >
                         <span>{svc.linkLabel}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -102,7 +102,7 @@ export function ServicesPage() {
                   href={selected.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-500 text-white"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-600 text-white"
                 >
                   <span>{selected.linkLabel}</span>
                   <ExternalLink className="w-4 h-4" />
@@ -111,7 +111,7 @@ export function ServicesPage() {
                 <Link
                   to={selected.internalTo}
                   onClick={() => setSelected(null)}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-500 text-white"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-600 text-white"
                 >
                   <span>{selected.linkLabel}</span>
                   <ArrowRight className="w-4 h-4" />
