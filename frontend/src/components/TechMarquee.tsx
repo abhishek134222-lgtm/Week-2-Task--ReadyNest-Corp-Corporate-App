@@ -126,9 +126,9 @@ export function TechMarquee() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8d8d8d]">
-          Languages &amp; Technologies
+          Modern Tech Stack You Will Ship With
         </p>
       </div>
 
