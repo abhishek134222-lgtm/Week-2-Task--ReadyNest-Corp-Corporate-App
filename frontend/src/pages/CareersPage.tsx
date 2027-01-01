@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { Briefcase, MapPin, Search, CheckCircle2, AlertTriangle, ExternalLink, UserCheck, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PublicLayout, ParallaxPageHeader } from '../components/PublicLayout';
@@ -11,7 +10,7 @@ import {
   SkeletonBlock,
   StickyCapsuleHeader,
 } from '../components/motion/MotionPrimitives';
-import { apiFetch, ApiError } from '../lib/api';
+import { apiFetch, ApiError, waitForBackendReady } from '../lib/api';
 import { useToast } from '../context/ToastContext';
 import { COMPANY } from '../config/company';
 import type { JobOpening } from '../types';
@@ -272,15 +271,54 @@ export function CareersPage() {
     setApplyError(null);
     setSubmitting(true);
     try {
-      await apiFetch(`/api/public/jobs/${selectedJob.id}/apply`, {
-        method: 'POST',
-        body: JSON.stringify({
-          idToken,
-          resumeUrl: resumeUrl.trim(),
-          applicantName: applicantName.trim() || undefined,
-        }),
-        skipAuthHandler: true,
-      });
+      let targetJobId: number | null = selectedJob.id > 0 ? selectedJob.id : null;
+
+      // If user clicked a featured fallback role while the server was waking up,
+      // wait for readiness and resolve the live job ID or submit via enquiry API.
+      if (targetJobId === null) {
+        const ready = await waitForBackendReady({ timeoutMs: 90_000 });
+        if (!ready) {
+          throw new ApiError(
+            'Backend server is waking up. Please try again in a moment.',
+            0,
+            { isNetworkError: true, isTimeout: true }
+          );
+        }
+        const liveJobs = await apiFetch<JobOpening[]>('/api/public/jobs', {
+          skipAuthHandler: true,
+        });
+        setJobs(liveJobs);
+        const matched = liveJobs.find(
+          (j) => j.title.trim().toLowerCase() === selectedJob.title.trim().toLowerCase()
+        );
+        if (matched) {
+          targetJobId = matched.id;
+        }
+      }
+
+      if (targetJobId !== null) {
+        await apiFetch(`/api/public/jobs/${targetJobId}/apply`, {
+          method: 'POST',
+          body: JSON.stringify({
+            idToken,
+            resumeUrl: resumeUrl.trim(),
+            applicantName: applicantName.trim() || undefined,
+          }),
+          skipAuthHandler: true,
+        });
+      } else {
+        await apiFetch('/api/public/contact', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: applicantName.trim() || verifiedEmail,
+            email: verifiedEmail,
+            subject: `Application: ${selectedJob.title}`,
+            message: `Role: ${selectedJob.title}\nVerified Google Email: ${verifiedEmail}\nResume: ${resumeUrl.trim()}`,
+          }),
+          skipAuthHandler: true,
+        });
+      }
+
       pushToast({
         title: 'Application submitted',
         description: `Applied to ${selectedJob.title} as ${verifiedEmail}.`,
@@ -587,12 +625,25 @@ export function CareersPage() {
                         </span>
                       </div>
                     </div>
-                    <Link
-                      to="/contact"
-                      className="shrink-0 inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-600 text-white shadow-sm"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openApplyModal({
+                          id: -(fIdx + 1),
+                          title: pos.title,
+                          department: pos.department,
+                          location: pos.location,
+                          employmentType: pos.employmentType,
+                          description: pos.description,
+                          requirements: pos.requirements,
+                          status: 'OPEN',
+                          createdAt: '',
+                        })
+                      }
+                      className="shrink-0 inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold bg-[#4f46e5] hover:bg-indigo-600 text-white shadow-sm cursor-pointer"
                     >
-                      Apply via Contact
-                    </Link>
+                      Apply Now
+                    </button>
                   </div>
 
                   <p

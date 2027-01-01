@@ -55,8 +55,8 @@ export function ContactPage() {
         extraBottomPadding
       />
 
-      <section className="max-w-[88rem] mx-auto px-4 sm:px-8 py-[clamp(3rem,6vw,5rem)] grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <ScrollReveal className="h-fit">
+      <section className="max-w-[88rem] mx-auto px-4 sm:px-8 pt-[clamp(3rem,6vw,5rem)] pb-28 lg:pb-[clamp(3rem,6vw,5rem)] grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <ScrollReveal className="h-fit order-2 lg:order-1">
           <div className="rounded-[2rem] border border-white/10 bg-[#0a0a0a] text-white p-7 sm:p-9 space-y-6 h-fit">
           <h2 className="text-xl font-bold tracking-[-0.02em]">Office &amp; Channels</h2>
           <div className="space-y-4 text-sm text-slate-300">
@@ -106,7 +106,7 @@ export function ContactPage() {
           </div>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.08} className="lg:col-span-2">
+        <ScrollReveal delay={0.08} className="lg:col-span-2 order-1 lg:order-2">
           <div className="rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-7 sm:p-10">
           {submitted ? (
             <div className="text-center py-8 space-y-3">
