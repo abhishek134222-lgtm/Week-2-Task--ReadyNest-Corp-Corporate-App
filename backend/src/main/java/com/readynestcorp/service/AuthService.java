@@ -35,9 +35,10 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request, String clientIp) {
         String normalizedEmail = request.email().trim().toLowerCase();
-        String rateKey = normalizedEmail + "|" + (clientIp == null ? "unknown" : clientIp);
+        String ipKey = normalizedEmail + "|" + (clientIp == null ? "unknown" : clientIp);
+        String emailKey = "email|" + normalizedEmail;
 
-        if (loginRateLimiter.isBlocked(rateKey)) {
+        if (loginRateLimiter.isBlocked(ipKey) || loginRateLimiter.isBlocked(emailKey)) {
             throw new ResponseStatusException(
                     HttpStatus.TOO_MANY_REQUESTS,
                     "Too many failed login attempts. Please try again later."
@@ -46,7 +47,8 @@ public class AuthService {
 
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            loginRateLimiter.recordFailure(rateKey);
+            loginRateLimiter.recordFailure(ipKey);
+            loginRateLimiter.recordFailure(emailKey);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
@@ -60,7 +62,8 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account request was declined");
         }
 
-        loginRateLimiter.reset(rateKey);
+        loginRateLimiter.reset(ipKey);
+        loginRateLimiter.reset(emailKey);
         String token = jwtService.generateToken(user);
         return new AuthResponse(token, UserResponse.from(user));
     }

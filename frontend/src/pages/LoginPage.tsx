@@ -8,7 +8,7 @@ import { ApiError, type ServerStatus } from '../lib/api';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, RefreshCw } from 'lucide-react';
 
 export function LoginPage() {
-  const { login, serverStatus, healthAttempt, retryServerCheck } = useAuth();
+  const { login, serverStatus, retryServerCheck } = useAuth();
   const { pushToast } = useToast();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
@@ -63,11 +63,8 @@ export function LoginPage() {
             setWaitingNote('Server is ready. Signing you in...');
           }
         },
-        onWaitingForServer: (attempt, nextDelayMs) => {
-          const secs = Math.max(1, Math.round(nextDelayMs / 1000));
-          setWaitingNote(
-            `Backend server is waking up (check #${attempt}). Checking again in ${secs}s — your credentials will be sent once it is ready.`
-          );
+        onWaitingForServer: () => {
+          setWaitingNote('Backend server is waking up');
         },
       });
       setWaitingNote(null);
@@ -174,13 +171,10 @@ export function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-start gap-2 rounded-xl border border-amber-300/70 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200"
+                className="flex items-center gap-2 rounded-xl border border-amber-300/70 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200"
               >
-                <Loader2 className="w-3.5 h-3.5 mt-0.5 shrink-0 animate-spin" />
-                <span>
-                  Backend server is waking up{healthAttempt > 0 ? ` (attempt ${healthAttempt})` : ''}.
-                  Submitting now will wait until it is ready before sending your login.
-                </span>
+                <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
+                <span>Backend server is waking up</span>
               </motion.div>
             )}
 
