@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
+import { DynamicIslandShell } from '../components/DynamicIslandShell';
 import { ApiError } from '../lib/api';
 import type { Team } from '../types';
 import { createWorkSphereApi } from './api';
@@ -48,7 +49,7 @@ import './worksphere.css';
 type WsTab = 'overview' | 'tasks' | 'projects' | 'history' | 'reports';
 
 export function WorkSphereApp() {
-  const { user, token, dashboardPath } = useAuth();
+  const { user, token, dashboardPath, serverStatus } = useAuth();
   const { dark, toggleTheme } = useTheme();
   const { pushToast } = useToast();
   const api = useMemo(() => createWorkSphereApi(token), [token]);
@@ -372,58 +373,72 @@ export function WorkSphereApp() {
 
   return (
     <div className="ws-root">
-      <header className="sticky top-0 z-30 bg-[var(--ws-surface)] border-b border-[var(--ws-border)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              to={dashboardPath()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ws-border)] px-2.5 py-1.5 text-xs font-medium ws-muted hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">ReadyNest</span>
-            </Link>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold ws-text tracking-tight">WorkSphere</span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold ws-raised">
+      <header className="sticky top-0 z-30 pt-2 bg-[var(--ws-surface)]/90 backdrop-blur-xl border-b border-[var(--ws-border)]">
+        <div className="pb-2">
+          <DynamicIslandShell
+            leading={
+              <div className="flex items-center gap-2 px-1">
+                <span className="text-sm font-bold text-white tracking-tight">
+                  Work<span className="text-[#2aa88c]">Sphere</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-sky-300 border border-white/15">
                   {role}
                 </span>
               </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {canManage && (
+            }
+            actions={
+              <>
+                {serverStatus === 'waking' && (
+                  <span
+                    title="Connecting to backend server in background"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium bg-amber-950/70 text-amber-300 border border-amber-500/30"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                    Waking server
+                  </span>
+                )}
+                <Link
+                  to={dashboardPath()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-semibold text-white transition-colors shrink-0"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 text-[#2aa88c]" />
+                  <span className="hidden sm:inline">ReadyNest</span>
+                </Link>
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => setMeetingOpen(true)}
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
+                  >
+                    <Presentation className="h-3.5 w-3.5 text-sky-400" />
+                    <span>Meeting Mode</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="p-2 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 text-slate-200 transition-colors cursor-pointer shrink-0"
+                >
+                  {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <span className="hidden md:inline-block text-xs font-medium text-slate-300 truncate max-w-[120px] pr-1">
+                  {user?.fullName}
+                </span>
+              </>
+            }
+            trailingOutside={
               <button
                 type="button"
-                onClick={() => setMeetingOpen(true)}
-                className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--ws-border)] bg-[var(--ws-surface)] px-3 py-1.5 text-xs font-medium ws-text hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                onClick={() => setMobileMenuOpen((o) => !o)}
+                aria-label="Toggle WorkSphere menu"
+                aria-expanded={mobileMenuOpen}
+                className="md:hidden ml-2 h-11 w-11 inline-flex items-center justify-center rounded-full border border-white/15 bg-[#0a0a0a]/90 text-white backdrop-blur-2xl shadow-[0_10px_28px_rgba(0,0,0,0.32)] cursor-pointer"
               >
-                <Presentation className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Meeting Mode</span>
+                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-lg border border-[var(--ws-border)] ws-text hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-            >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((o) => !o)}
-              aria-label="Toggle WorkSphere menu"
-              aria-expanded={mobileMenuOpen}
-              className="md:hidden p-2 rounded-lg border border-[var(--ws-border)] ws-text hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-            <span className="hidden md:inline-block text-xs font-medium ws-muted truncate max-w-[140px]">
-              {user?.fullName}
-            </span>
-          </div>
+            }
+          />
         </div>
 
         {/* Desktop horizontal tabs */}
