@@ -10,6 +10,7 @@ import {
   Folder,
   History,
   LayoutDashboard,
+  Menu,
   Moon,
   Plus,
   Presentation,
@@ -17,6 +18,7 @@ import {
   Sun,
   Trash2,
   UsersRound,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -57,6 +59,7 @@ export function WorkSphereApp() {
   const canManage = isAdmin || isManager;
 
   const [activeTab, setActiveTab] = useState<WsTab>('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [summary, setSummary] = useState<WsDashboardSummary | null>(null);
   const [tasks, setTasks] = useState<WsTask[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -317,13 +320,23 @@ export function WorkSphereApp() {
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-label="Toggle WorkSphere menu"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden p-2 rounded-lg border border-[var(--ws-border)] ws-text hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
             <span className="hidden md:inline-block text-xs font-medium ws-muted truncate max-w-[140px]">
               {user?.fullName}
             </span>
           </div>
         </div>
 
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto pb-2">
+        {/* Desktop horizontal tabs */}
+        <nav className="hidden md:flex max-w-7xl mx-auto px-4 sm:px-6 items-center gap-1 pb-2">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -332,7 +345,7 @@ export function WorkSphereApp() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer ${
                   active
                     ? 'ws-btn-primary'
                     : 'ws-muted hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -344,6 +357,50 @@ export function WorkSphereApp() {
             );
           })}
         </nav>
+
+        {/* Mobile menu dropdown */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="WorkSphere mobile navigation"
+            className="md:hidden border-t border-[var(--ws-border)] bg-[var(--ws-surface)] px-3 py-2 space-y-1"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer ${
+                    active
+                      ? 'ws-btn-primary'
+                      : 'ws-muted hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setMeetingOpen(true);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium ws-text hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <Presentation className="h-4 w-4 shrink-0" />
+                <span>Meeting Mode</span>
+              </button>
+            )}
+          </nav>
+        )}
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">

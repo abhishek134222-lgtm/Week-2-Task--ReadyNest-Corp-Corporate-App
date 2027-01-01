@@ -9,9 +9,29 @@
   --ws-primary: #26344b;
   --ws-primary-hover: #1e293b;
   min-height: 100vh;
+  max-width: 100%;
   background-color: var(--ws-page);
   color: var(--ws-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.ws-root,
+.ws-root * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  min-width: 0;
+}
+
+.ws-root::-webkit-scrollbar,
+.ws-root *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.ws-root .ws-wrap {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dark .ws-root {

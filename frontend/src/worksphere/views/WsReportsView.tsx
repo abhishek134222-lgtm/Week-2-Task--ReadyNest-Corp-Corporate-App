@@ -144,10 +144,35 @@ export function WsReportsView() {
           </div>
 
           <div className="ws-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--ws-border)]">
+            <div className="px-4 sm:px-5 py-4 border-b border-[var(--ws-border)]">
               <h2 className="text-base font-semibold ws-text">Project Completion Summary</h2>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Mobile cards */}
+            <div className="md:hidden ws-divide">
+              {(summary?.projectProgress || []).map((p) => (
+                <div key={p.id} className="p-4 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="text-sm font-semibold ws-text ws-wrap">{p.name}</p>
+                    <span className="ws-raised px-2 py-0.5 rounded-full font-medium shrink-0">
+                      {p.status.replace('_', ' ')}
+                    </span>
+                  </div>
+                  <p className="ws-muted ws-wrap">
+                    Team: {p.teamName} • Manager: {p.managerName}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 ws-muted">
+                    <span>
+                      Tasks: {p.completedTasks} / {p.totalTasks}
+                    </span>
+                    <span>Due: {p.dueDate || '—'}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="ws-table-head text-xs font-semibold">
@@ -162,9 +187,9 @@ export function WsReportsView() {
                 <tbody className="ws-divide text-sm">
                   {(summary?.projectProgress || []).map((p) => (
                     <tr key={p.id}>
-                      <td className="py-3.5 px-5 font-medium ws-text whitespace-nowrap">{p.name}</td>
-                      <td className="py-3.5 px-5 ws-muted whitespace-nowrap">{p.teamName}</td>
-                      <td className="py-3.5 px-5 ws-muted whitespace-nowrap">{p.managerName}</td>
+                      <td className="py-3.5 px-5 font-medium ws-text ws-wrap">{p.name}</td>
+                      <td className="py-3.5 px-5 ws-muted ws-wrap">{p.teamName}</td>
+                      <td className="py-3.5 px-5 ws-muted ws-wrap">{p.managerName}</td>
                       <td className="py-3.5 px-5 ws-muted whitespace-nowrap">{p.status.replace('_', ' ')}</td>
                       <td className="py-3.5 px-5 ws-muted whitespace-nowrap">
                         {p.completedTasks} / {p.totalTasks}

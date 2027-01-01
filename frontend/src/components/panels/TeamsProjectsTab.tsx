@@ -50,7 +50,7 @@ export function TeamsProjectsTab() {
       if (tList.length > 0 && !projTeamId) {
         setProjTeamId(String(tList[0].id));
       }
-      if (isManagerOrAdmin) {
+      if (isAdmin) {
         const uList = await apiFetch<User[]>('/api/users', { token });
         setAllUsers(uList.filter((u) => u.active && u.status === 'ACTIVE'));
       }
@@ -63,7 +63,7 @@ export function TeamsProjectsTab() {
     } finally {
       setLoading(false);
     }
-  }, [token, isManagerOrAdmin, projTeamId, pushToast]);
+  }, [token, isAdmin, projTeamId, pushToast]);
 
   useEffect(() => {
     void loadData();
@@ -208,7 +208,7 @@ export function TeamsProjectsTab() {
                 options={[
                   { value: '', label: 'No manager assigned' },
                   ...allUsers
-                    .filter((u) => u.role === 'MANAGER' || u.role === 'ADMIN')
+                    .filter((u) => u.role === 'MANAGER')
                     .map((u) => ({ value: String(u.id), label: `${u.fullName} (${u.role})` })),
                 ]}
               />
@@ -221,9 +221,11 @@ export function TeamsProjectsTab() {
               />
             </div>
 
-            {allUsers.length > 0 && (
+            {allUsers.filter((u) => u.role === 'EMPLOYEE').length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {allUsers.map((u) => {
+                {allUsers
+                  .filter((u) => u.role === 'EMPLOYEE')
+                  .map((u) => {
                   const checked = selectedMembers.includes(u.id);
                   return (
                     <label

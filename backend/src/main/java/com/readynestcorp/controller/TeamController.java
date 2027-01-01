@@ -35,7 +35,7 @@ public class TeamController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public TeamResponse updateTeam(
             @PathVariable Long id,
             @Valid @RequestBody TeamRequest request,

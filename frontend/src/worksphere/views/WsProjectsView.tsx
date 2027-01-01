@@ -222,8 +222,8 @@ export function WsProjectsView() {
         </div>
       )}
 
-      <div className="ws-card p-3 flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[180px]">
+      <div className="ws-card p-3 flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:flex-1 sm:min-w-[180px]">
           <Search className="h-4 w-4 ws-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
@@ -236,7 +236,7 @@ export function WsProjectsView() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+          className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
         >
           <option value="ALL">All Statuses</option>
           <option value="PLANNING">Planning</option>
@@ -248,7 +248,7 @@ export function WsProjectsView() {
           <select
             value={teamFilter}
             onChange={(e) => setTeamFilter(e.target.value)}
-            className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+            className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
           >
             <option value="ALL">All Teams</option>
             {teamOptions.map(([id, tName]) => (
@@ -288,10 +288,10 @@ export function WsProjectsView() {
             const pct = p.totalTasks > 0 ? Math.round((p.completedTasks / p.totalTasks) * 100) : 0;
             return (
               <div key={p.id} className="ws-card p-5 flex flex-col gap-3 shadow-xs">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-base font-semibold ws-text truncate">{p.name}</h3>
-                    <p className="text-xs ws-muted truncate">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-semibold ws-text ws-wrap">{p.name}</h3>
+                    <p className="text-xs ws-muted ws-wrap">
                       {p.teamName} • Manager: {p.managerName}
                     </p>
                   </div>
@@ -321,7 +321,7 @@ export function WsProjectsView() {
                   </div>
                 </div>
 
-                <div className="mt-auto pt-2 border-t border-[var(--ws-border)] flex items-center justify-between gap-2">
+                <div className="mt-auto pt-2 border-t border-[var(--ws-border)] flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 text-xs ws-muted">
                     <Calendar className="h-3.5 w-3.5" />
                     {p.dueDate || 'No deadline'}

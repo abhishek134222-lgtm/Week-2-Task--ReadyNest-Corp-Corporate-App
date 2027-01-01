@@ -23,13 +23,13 @@ public class UserController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> listAll() {
         return userService.listAll();
     }
 
     @GetMapping("/pending")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> listPending() {
         return userService.listPending();
     }
@@ -41,7 +41,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/approve")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse approveUser(
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails principal
@@ -50,7 +50,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/reject")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse rejectUser(
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails principal

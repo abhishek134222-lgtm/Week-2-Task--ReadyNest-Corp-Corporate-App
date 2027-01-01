@@ -77,11 +77,10 @@ class WorkSpherePermissionTests {
     }
 
     @Test
-    void managerCanOnlyApproveOrRejectPendingEmployees() throws Exception {
+    void managerCannotManageUsersTeamsOrApprovalsAndStillSeesOwnTeamAssignees() throws Exception {
         String adminToken = login("admin@readynestcorp.test", "AdminPass123!");
-        createUser(adminToken, "Mgr One", "mgrapprove@readynestcorp.test", Role.MANAGER);
-        long mgr2Id = createUser(adminToken, "Mgr Two", "mgrtarget@readynestcorp.test", Role.MANAGER);
-        long activeEmpId = createUser(adminToken, "Active Emp", "activeemp@readynestcorp.test", Role.EMPLOYEE);
+        long mgrId = createUser(adminToken, "Mgr One", "mgrapprove@readynestcorp.test", Role.MANAGER);
+        long empId = createUser(adminToken, "Active Emp", "activeemp@readynestcorp.test", Role.EMPLOYEE);
 
         MvcResult regRes = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -92,34 +91,70 @@ class WorkSpherePermissionTests {
                 .andReturn();
         long pendingEmpId = objectMapper.readTree(regRes.getResponse().getContentAsString()).get("id").asLong();
 
+        MvcResult teamRes = mockMvc.perform(post("/api/teams")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Mgr Team","managerId":%d,"memberIds":[%d]}
+                                """.formatted(mgrId, empId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long teamId = objectMapper.readTree(teamRes.getResponse().getContentAsString()).get("id").asLong();
+
         String mgrToken = login("mgrapprove@readynestcorp.test", "Password123!");
 
-        // Cannot approve/reject a MANAGER
-        mockMvc.perform(patch("/api/users/" + mgr2Id + "/approve")
+        // Manager gets 403 on all user & approval endpoints
+        mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + mgrToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/users/pending").header("Authorization", "Bearer " + mgrToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + mgrToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"New","email":"newby@readynestcorp.test","password":"Password123!","role":"EMPLOYEE"}
+                                """))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/users/" + empId)
                         .header("Authorization", "Bearer " + mgrToken))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(patch("/api/users/" + mgr2Id + "/reject")
-                        .header("Authorization", "Bearer " + mgrToken))
-                .andExpect(status().isForbidden());
-
-        // Cannot approve/reject an already ACTIVE EMPLOYEE
-        mockMvc.perform(patch("/api/users/" + activeEmpId + "/approve")
-                        .header("Authorization", "Bearer " + mgrToken))
-                .andExpect(status().isBadRequest());
-        mockMvc.perform(patch("/api/users/" + activeEmpId + "/reject")
-                        .header("Authorization", "Bearer " + mgrToken))
-                .andExpect(status().isBadRequest());
-
-        // Can approve a PENDING EMPLOYEE
         mockMvc.perform(patch("/api/users/" + pendingEmpId + "/approve")
                         .header("Authorization", "Bearer " + mgrToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ACTIVE"));
-
-        // Second reject on now-ACTIVE employee is blocked
+                .andExpect(status().isForbidden());
         mockMvc.perform(patch("/api/users/" + pendingEmpId + "/reject")
                         .header("Authorization", "Bearer " + mgrToken))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isForbidden());
+
+        // Manager gets 403 on creating, updating, or deleting teams
+        mockMvc.perform(post("/api/teams")
+                        .header("Authorization", "Bearer " + mgrToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Mgr Created","managerId":%d,"memberIds":[]}
+                                """.formatted(mgrId)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/teams/" + teamId)
+                        .header("Authorization", "Bearer " + mgrToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Renamed","managerId":%d,"memberIds":[%d]}
+                                """.formatted(mgrId, empId)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/teams/" + teamId)
+                        .header("Authorization", "Bearer " + mgrToken))
+                .andExpect(status().isForbidden());
+
+        // Manager can still view their own team members for assigning
+        mockMvc.perform(get("/api/worksphere/assignees")
+                        .header("Authorization", "Bearer " + mgrToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + empId + ")]").isNotEmpty());
+
+        // Admin can still approve the pending employee
+        mockMvc.perform(patch("/api/users/" + pendingEmpId + "/approve")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     @Test

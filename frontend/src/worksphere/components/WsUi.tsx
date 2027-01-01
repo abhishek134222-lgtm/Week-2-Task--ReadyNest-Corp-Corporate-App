@@ -59,28 +59,28 @@ export function WsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`ws-card w-full ${maxWidth} shadow-xl max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`ws-card w-full ${maxWidth} max-h-[calc(100vh-1.5rem)] sm:max-h-[90vh] shadow-xl flex flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--ws-border)]">
-          <h3 className="text-base font-semibold ws-text truncate">{title}</h3>
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[var(--ws-border)]">
+          <h3 className="text-sm sm:text-base font-semibold ws-text ws-wrap">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg ws-muted hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-lg ws-muted hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto">{children}</div>
+        <div className="p-4 sm:p-5 overflow-y-auto ws-wrap">{children}</div>
       </div>
     </div>
   );

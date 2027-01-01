@@ -136,8 +136,8 @@ export function WsKanbanBoard({
 
   return (
     <div className="space-y-4">
-      <div className="ws-card p-3 flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[180px]">
+      <div className="ws-card p-3 flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:flex-1 sm:min-w-[180px]">
           <Search className="h-4 w-4 ws-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
@@ -153,7 +153,7 @@ export function WsKanbanBoard({
           aria-label="Filter by priority"
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+          className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
         >
           <option value="ALL">All Priorities</option>
           <option value="HIGH">High</option>
@@ -166,7 +166,7 @@ export function WsKanbanBoard({
             aria-label="Filter by project"
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+            className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
           >
             <option value="ALL">All Projects</option>
             {projectOptions.map(([id, name]) => (
@@ -182,7 +182,7 @@ export function WsKanbanBoard({
             aria-label="Filter by assignee"
             value={assigneeFilter}
             onChange={(e) => setAssigneeFilter(e.target.value)}
-            className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+            className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
           >
             <option value="ALL">All Assignees</option>
             <option value="UNASSIGNED">Unassigned</option>
@@ -198,7 +198,7 @@ export function WsKanbanBoard({
           aria-label="Sort tasks"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+          className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
         >
           <option value="dueDate">Sort: Due Date</option>
           <option value="priority">Sort: Priority</option>
@@ -223,7 +223,7 @@ export function WsKanbanBoard({
         )}
       </div>
 
-      <div className="flex gap-5 overflow-x-auto pb-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         {COLUMNS.map((col) => {
           const colTasks = filteredTasks.filter((t) => t.status === col.key);
           const totalColCount = tasks.filter((t) => t.status === col.key).length;
@@ -232,7 +232,7 @@ export function WsKanbanBoard({
               key={col.key}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => handleDrop(e, col.key)}
-              className={`flex-1 min-w-[260px] rounded-xl border p-4 flex flex-col gap-3 ${col.containerClass}`}
+              className={`rounded-xl border p-3.5 sm:p-4 flex flex-col gap-3 ${col.containerClass}`}
             >
               <div className="flex items-center justify-between px-1 pb-1">
                 <div className="flex items-center gap-2">
@@ -264,8 +264,8 @@ export function WsKanbanBoard({
                         overdue ? 'border-red-300 dark:border-red-700/80 ring-1 ring-red-100 dark:ring-red-900/40' : ''
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2 mb-1">
-                        <h5 className="text-sm font-semibold ws-text leading-snug">{task.title}</h5>
+                      <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
+                        <h5 className="text-sm font-semibold ws-text leading-snug ws-wrap">{task.title}</h5>
                         {overdue && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-700 dark:bg-red-950/70 dark:text-red-300 shrink-0">
                             <AlertCircle className="h-3 w-3" />
@@ -273,7 +273,7 @@ export function WsKanbanBoard({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs ws-muted mb-3">{task.projectName}</p>
+                      <p className="text-xs ws-muted ws-wrap mb-3">{task.projectName}</p>
 
                       <div className="flex items-center justify-between gap-2 text-xs ws-muted pt-1">
                         <span className="truncate">{task.assignedToName || 'Unassigned'}</span>

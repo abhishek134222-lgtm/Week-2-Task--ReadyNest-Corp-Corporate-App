@@ -267,8 +267,8 @@ export function WsHistoryView() {
         <WsStatCard label="Late" value={history.late} icon={Clock} tone="amber" />
       </div>
 
-      <div className="ws-card p-3 flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[180px]">
+      <div className="ws-card p-3 flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:flex-1 sm:min-w-[180px]">
           <Search className="h-4 w-4 ws-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
@@ -288,7 +288,7 @@ export function WsHistoryView() {
             setPage(0);
             setProjectId(e.target.value);
           }}
-          className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+          className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
         >
           <option value="">All Projects</option>
           {projects.map((p) => (
@@ -305,7 +305,7 @@ export function WsHistoryView() {
               setPage(0);
               setAssigneeId(e.target.value);
             }}
-            className="ws-select min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
+            className="ws-select w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium"
           >
             <option value="">All Assignees</option>
             {assignees.map((u) => (
@@ -323,7 +323,7 @@ export function WsHistoryView() {
             setPage(0);
             setFrom(e.target.value);
           }}
-          className="ws-input min-h-[40px] rounded-lg px-3 py-2 text-xs"
+          className="ws-input w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs"
         />
         <input
           type="date"
@@ -332,7 +332,7 @@ export function WsHistoryView() {
             setPage(0);
             setTo(e.target.value);
           }}
-          className="ws-input min-h-[40px] rounded-lg px-3 py-2 text-xs"
+          className="ws-input w-full sm:w-auto min-h-[40px] rounded-lg px-3 py-2 text-xs"
         />
 
         {hasFilters && (
@@ -384,7 +384,7 @@ export function WsHistoryView() {
                       <div key={task.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-semibold ws-text">{task.title}</p>
+                            <p className="text-sm font-semibold ws-text ws-wrap">{task.title}</p>
                             {timeliness && (
                               <span
                                 className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
