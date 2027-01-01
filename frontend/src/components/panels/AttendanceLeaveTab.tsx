@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import { apiFetch, ApiError } from '../../lib/api';
 import type { AttendanceRecord, LeaveRequest, LeaveType } from '../../types';
 import {
-  LiquidHeartButton,
+  OriginSelect,
   ProgressButton,
   SkeletonBlock,
 } from '../motion/MotionPrimitives';
@@ -48,9 +48,7 @@ export function AttendanceLeaveTab() {
   const [reason, setReason] = useState('');
   const [leaveBusy, setLeaveBusy] = useState(false);
 
-  const [kudosLiked, setKudosLiked] = useState(false);
-  const [kudosCount, setKudosCount] = useState(0);
-
+  const isAdmin = user?.role === 'ADMIN';
   const isPrivileged = user?.role === 'ADMIN' || user?.role === 'MANAGER';
 
   const loadData = useCallback(async () => {
@@ -59,7 +57,9 @@ export function AttendanceLeaveTab() {
     try {
       const [attMe, lvMe] = await Promise.all([
         apiFetch<AttendanceRecord[]>('/api/attendance/me', { token }),
-        apiFetch<LeaveRequest[]>('/api/leaves/me', { token }),
+        isAdmin
+          ? Promise.resolve([] as LeaveRequest[])
+          : apiFetch<LeaveRequest[]>('/api/leaves/me', { token }),
       ]);
       setMyAttendance(attMe);
       setMyLeaves(lvMe);
@@ -81,7 +81,7 @@ export function AttendanceLeaveTab() {
     } finally {
       setLoading(false);
     }
-  }, [token, isPrivileged, pushToast]);
+  }, [token, isAdmin, isPrivileged, pushToast]);
 
   useEffect(() => {
     void loadData();
@@ -235,14 +235,6 @@ export function AttendanceLeaveTab() {
               Server date: {todayIST()} &bull; One check-in and check-out per day
             </p>
           </div>
-          <LiquidHeartButton
-            liked={kudosLiked}
-            count={kudosCount}
-            onToggle={() => {
-              setKudosLiked((l) => !l);
-              setKudosCount((c) => (kudosLiked ? Math.max(0, c - 1) : c + 1));
-            }}
-          />
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
@@ -304,8 +296,9 @@ export function AttendanceLeaveTab() {
         )}
       </div>
 
-      {/* Leave Request & My Leaves */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Leave Request & My Leaves (Managers & Employees only; Admins review requests below) */}
+      {!isAdmin && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form
           onSubmit={handleApplyLeave}
           className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl p-6 space-y-4"
@@ -317,16 +310,17 @@ export function AttendanceLeaveTab() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1">Type</label>
-              <select
+              <OriginSelect<LeaveType>
+                ariaLabel="Leave type"
                 value={leaveType}
-                onChange={(e) => setLeaveType(e.target.value as LeaveType)}
-                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-              >
-                <option value="ANNUAL">Annual</option>
-                <option value="SICK">Sick</option>
-                <option value="CASUAL">Casual</option>
-                <option value="UNPAID">Unpaid</option>
-              </select>
+                onChange={setLeaveType}
+                options={[
+                  { value: 'ANNUAL', label: 'Annual' },
+                  { value: 'SICK', label: 'Sick' },
+                  { value: 'CASUAL', label: 'Casual' },
+                  { value: 'UNPAID', label: 'Unpaid' },
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Start Date</label>
@@ -417,7 +411,8 @@ export function AttendanceLeaveTab() {
             </div>
           )}
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Team / All Leave Approvals & Team Attendance for Admin & Manager */}
       {isPrivileged && (
@@ -509,3 +504,4 @@ export function AttendanceLeaveTab() {
     </div>
   );
 }
+

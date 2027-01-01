@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Globe, LogOut, Moon, Sun, User as UserIcon } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, LogOut, Moon, Shield, Sun, User as UserIcon, Volume2, VolumeX } from 'lucide-react';
 import { Logo } from './Logo';
+import { MagneticAura } from './NavbarDock';
+import { COMPANY } from '../config/company';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch, ApiError } from '../lib/api';
+import { isSoundEnabled, setSoundEnabled } from '../lib/sound';
 import type { ProfileChangeRequest, ProfileRequestType } from '../types';
-import { CopyButton, ProgressButton, RubberDrawer } from './motion/MotionPrimitives';
+import { CopyButton, OriginSelect, ProgressButton, RubberDrawer, ScrollProgressBar } from './motion/MotionPrimitives';
 
 export interface DashboardTab {
   id: string;
@@ -30,11 +33,33 @@ export function DashboardLayout({
 }) {
   const { user, token, logout, refreshUser } = useAuth();
   const { dark, toggleTheme } = useTheme();
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const { pushToast } = useToast();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
 
   const isAdmin = user?.role === 'ADMIN';
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: globalThis.MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -160,11 +185,22 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <ScrollProgressBar />
+      <header className="sticky top-0 z-30 border-b border-white/60 dark:border-white/20 bg-gradient-to-b from-white/65 via-white/30 to-white/15 dark:from-white/[0.14] dark:via-[#0a0a0a]/35 dark:to-[#0a0a0a]/55 backdrop-blur-xl backdrop-saturate-180 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.85),0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_8px_30px_rgba(0,0,0,0.45)]">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/50 to-transparent dark:from-white/[0.10] dark:to-transparent"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <Link to="/" className="shrink-0">
-              <Logo />
+            <Link to="/" className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-2xl">
+              <MagneticAura
+                alwaysShine
+                className="rounded-2xl"
+                innerClassName="rounded-2xl px-2.5 py-1 bg-white/95 dark:bg-slate-950/95"
+              >
+                <Logo className="relative z-10" />
+              </MagneticAura>
             </Link>
             <span className="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-sky-950/60 text-indigo-700 dark:text-sky-300 border border-indigo-200/80 dark:border-sky-400/20">
               {title}
@@ -174,11 +210,48 @@ export function DashboardLayout({
           <div className="flex items-center gap-2">
             <Link
               to="/"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10"
+              className="hidden sm:inline-block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
-              <Globe className="w-3.5 h-3.5" />
-              <span>Public Site</span>
+              <MagneticAura
+                alwaysShine
+                className="rounded-full shadow-[0_6px_18px_rgba(15,23,42,0.12)]"
+                innerClassName="gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100"
+              >
+                <Globe className="relative z-10 w-3.5 h-3.5 text-[#4f46e5] dark:text-sky-400" />
+                <span className="relative z-10">Public Site</span>
+              </MagneticAura>
             </Link>
+            <a
+              href={COMPANY.links.app}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <MagneticAura
+                alwaysShine
+                className="rounded-full shadow-[0_6px_18px_rgba(79,70,229,0.28)]"
+                innerClassName="gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-[#0a0a0a] text-white"
+              >
+                <span className="relative z-10">Open WorkSphere</span>
+                <ExternalLink className="relative z-10 w-3.5 h-3.5 text-[#2aa88c]" />
+              </MagneticAura>
+            </a>
+            <button
+              type="button"
+              data-no-click-sound="true"
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = !soundOn;
+                setSoundOn(next);
+                setSoundEnabled(next);
+              }}
+              aria-label={soundOn ? 'Mute click sounds' : 'Enable click sounds'}
+              aria-pressed={soundOn}
+              title={soundOn ? 'Sound On' : 'Sound Off'}
+              className="p-2 rounded-xl border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10"
+            >
+              {soundOn ? <Volume2 className="w-4 h-4 text-[#2aa88c]" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+            </button>
             <button
               type="button"
               onClick={toggleTheme}
@@ -187,30 +260,122 @@ export function DashboardLayout({
             >
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setFullName(user?.fullName ?? '');
-                setJobTitle(user?.jobTitle ?? '');
-                setDepartment(user?.department ?? '');
-                setProfileOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10"
-            >
-              <UserIcon className="w-3.5 h-3.5" />
-              <span className="max-w-[110px] truncate">{user?.fullName}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                navigate('/login');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((o) => !o)}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <UserIcon className="w-3.5 h-3.5" />
+                <span className="max-w-[110px] truncate">{user?.fullName}</span>
+                <motion.span
+                  animate={{ rotate: menuOpen ? 180 : 0 }}
+                  transition={{ duration: reduced ? 0 : 0.18 }}
+                  className="inline-flex"
+                >
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                </motion.span>
+              </button>
+
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-label="Account menu"
+                    style={{ transformOrigin: 'top right' }}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -6 }}
+                    animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -6 }}
+                    transition={
+                      reduced
+                        ? { duration: 0.08 }
+                        : { type: 'spring', stiffness: 420, damping: 28 }
+                    }
+                    className="absolute right-0 mt-2 w-60 rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl shadow-2xl p-1.5 z-50"
+                  >
+                    <div className="px-3 py-2 border-b border-slate-100 dark:border-white/10 mb-1">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {user?.fullName}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {user?.email} &bull; {user?.role}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setFullName(user?.fullName ?? '');
+                        setJobTitle(user?.jobTitle ?? '');
+                        setDepartment(user?.department ?? '');
+                        setProfileOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 text-left"
+                    >
+                      <Shield className="w-3.5 h-3.5 text-indigo-600 dark:text-sky-400" />
+                      <span>Profile &amp; Security</span>
+                    </button>
+
+                    <div className="my-1 border-t border-slate-100 dark:border-white/10" />
+
+                    {tabs.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          onTabChange(t.id);
+                          setMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-medium text-left transition-colors ${
+                          t.id === activeTab
+                            ? 'bg-indigo-50 dark:bg-sky-950/60 text-indigo-700 dark:text-sky-300 font-semibold'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10'
+                        }`}
+                      >
+                        <span>{t.label}</span>
+                        {t.id === activeTab && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-sky-400" />
+                        )}
+                      </button>
+                    ))}
+
+                    <div className="my-1 border-t border-slate-100 dark:border-white/10" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate('/');
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 text-left"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>Public Website</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        logout();
+                        navigate('/login');
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-left"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
 
@@ -333,14 +498,15 @@ export function DashboardLayout({
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Account details can only be edited by an Admin. Submit a request below.
                 </p>
-                <select
+                <OriginSelect<ProfileRequestType>
+                  ariaLabel="Request type"
                   value={reqType}
-                  onChange={(e) => setReqType(e.target.value as ProfileRequestType)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-                >
-                  <option value="DETAILS_UPDATE">Update Profile Details</option>
-                  <option value="PASSWORD_RESET">Request Password Reset</option>
-                </select>
+                  onChange={setReqType}
+                  options={[
+                    { value: 'DETAILS_UPDATE', label: 'Update Profile Details' },
+                    { value: 'PASSWORD_RESET', label: 'Request Password Reset' },
+                  ]}
+                />
                 {reqType === 'DETAILS_UPDATE' && (
                   <>
                     <input

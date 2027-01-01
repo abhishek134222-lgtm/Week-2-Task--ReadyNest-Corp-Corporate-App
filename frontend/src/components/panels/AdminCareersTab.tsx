@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Briefcase, ExternalLink } from 'lucide-react';
+import { Briefcase, ChevronDown, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiFetch, ApiError } from '../../lib/api';
 import type { ApplicationStatus, JobApplication, JobOpening, JobStatus } from '../../types';
-import { ProgressButton, SkeletonBlock } from '../motion/MotionPrimitives';
+import { GlassModal, OriginMenu, OriginSelect, ProgressButton, SkeletonBlock } from '../motion/MotionPrimitives';
 
 export function AdminCareersTab() {
   const { token } = useAuth();
@@ -20,6 +20,15 @@ export function AdminCareersTab() {
   const [description, setDescription] = useState('');
   const [requirements, setRequirements] = useState('');
   const [creating, setCreating] = useState(false);
+
+  const [editingJob, setEditingJob] = useState<JobOpening | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDepartment, setEditDepartment] = useState('');
+  const [editLocation, setEditLocation] = useState('');
+  const [editEmploymentType, setEditEmploymentType] = useState('FULL_TIME');
+  const [editDescription, setEditDescription] = useState('');
+  const [editRequirements, setEditRequirements] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -101,6 +110,67 @@ export function AdminCareersTab() {
     }
   };
 
+  const openEdit = (job: JobOpening) => {
+    setEditingJob(job);
+    setEditTitle(job.title);
+    setEditDepartment(job.department);
+    setEditLocation(job.location);
+    setEditEmploymentType(job.employmentType);
+    setEditDescription(job.description);
+    setEditRequirements(job.requirements ?? '');
+  };
+
+  const handleSaveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token || !editingJob) return;
+    setSavingEdit(true);
+    try {
+      await apiFetch(`/api/admin/jobs/${editingJob.id}`, {
+        method: 'PUT',
+        token,
+        skipAuthHandler: true,
+        body: JSON.stringify({
+          title: editTitle,
+          department: editDepartment,
+          location: editLocation,
+          employmentType: editEmploymentType,
+          description: editDescription,
+          requirements: editRequirements || undefined,
+        }),
+      });
+      pushToast({ title: 'Job opening updated', variant: 'success' });
+      setEditingJob(null);
+      await load();
+    } catch (err) {
+      pushToast({
+        title: 'Could not update job',
+        description: err instanceof ApiError ? err.message : undefined,
+        variant: 'error',
+      });
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const deleteJob = async (job: JobOpening) => {
+    if (!token) return;
+    try {
+      await apiFetch(`/api/admin/jobs/${job.id}`, {
+        method: 'DELETE',
+        token,
+        skipAuthHandler: true,
+      });
+      pushToast({ title: `Deleted "${job.title}"`, variant: 'info' });
+      await load();
+    } catch (err) {
+      pushToast({
+        title: 'Delete failed',
+        description: err instanceof ApiError ? err.message : undefined,
+        variant: 'error',
+      });
+    }
+  };
+
   const updateAppStatus = async (id: number, status: ApplicationStatus) => {
     if (!token) return;
     try {
@@ -160,16 +230,17 @@ export function AdminCareersTab() {
             placeholder="Location (e.g. Remote)"
             className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
           />
-          <select
+          <OriginSelect
+            ariaLabel="Employment type"
             value={employmentType}
-            onChange={(e) => setEmploymentType(e.target.value)}
-            className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-          >
-            <option value="FULL_TIME">Full Time</option>
-            <option value="PART_TIME">Part Time</option>
-            <option value="CONTRACT">Contract</option>
-            <option value="INTERNSHIP">Internship</option>
-          </select>
+            onChange={setEmploymentType}
+            options={[
+              { value: 'FULL_TIME', label: 'Full Time' },
+              { value: 'PART_TIME', label: 'Part Time' },
+              { value: 'CONTRACT', label: 'Contract' },
+              { value: 'INTERNSHIP', label: 'Internship' },
+            ]}
+          />
         </div>
         <textarea
           required
@@ -209,17 +280,37 @@ export function AdminCareersTab() {
                 {j.department} &bull; {j.location} &bull; {j.status}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => toggleJobStatus(j)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
-                j.status === 'OPEN'
-                  ? 'bg-amber-600 text-white'
-                  : 'bg-emerald-600 text-white'
-              }`}
-            >
-              {j.status === 'OPEN' ? 'Close Opening' : 'Reopen'}
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openEdit(j)}
+                aria-label={`Edit ${j.title}`}
+                className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleJobStatus(j)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                  j.status === 'OPEN'
+                    ? 'bg-amber-600 text-white'
+                    : 'bg-emerald-600 text-white'
+                }`}
+              >
+                {j.status === 'OPEN' ? 'Close Opening' : 'Reopen'}
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteJob(j)}
+                aria-label={`Delete ${j.title}`}
+                className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -250,21 +341,141 @@ export function AdminCareersTab() {
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
-                <select
-                  value={a.status}
-                  onChange={(e) => updateAppStatus(a.id, e.target.value as ApplicationStatus)}
-                  className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold"
+                <OriginMenu
+                  ariaLabel="Application status"
+                  trigger={(open) => (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold">
+                      <span>{a.status}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
+                      />
+                    </span>
+                  )}
                 >
-                  <option value="SUBMITTED">SUBMITTED</option>
-                  <option value="REVIEWING">REVIEWING</option>
-                  <option value="SHORTLISTED">SHORTLISTED</option>
-                  <option value="REJECTED">REJECTED</option>
-                </select>
+                  {(close) =>
+                    (['SUBMITTED', 'REVIEWING', 'SHORTLISTED', 'REJECTED'] as ApplicationStatus[]).map(
+                      (status) => (
+                        <button
+                          key={status}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            close();
+                            if (status !== a.status) void updateAppStatus(a.id, status);
+                          }}
+                          className={`w-full text-left rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            status === a.status
+                              ? 'bg-indigo-50 dark:bg-sky-950/60 text-indigo-700 dark:text-sky-300'
+                              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          {status}
+                        </button>
+                      )
+                    )
+                  }
+                </OriginMenu>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      <GlassModal
+        open={editingJob !== null}
+        onClose={() => setEditingJob(null)}
+        title={editingJob ? `Edit: ${editingJob.title}` : 'Edit Job Opening'}
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Role Title</label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Department</label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={editDepartment}
+                onChange={(e) => setEditDepartment(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Location</label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={editLocation}
+                onChange={(e) => setEditLocation(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Employment Type</label>
+              <OriginSelect
+                ariaLabel="Edit employment type"
+                value={editEmploymentType}
+                onChange={setEditEmploymentType}
+                options={[
+                  { value: 'FULL_TIME', label: 'Full Time' },
+                  { value: 'PART_TIME', label: 'Part Time' },
+                  { value: 'CONTRACT', label: 'Contract' },
+                  { value: 'INTERNSHIP', label: 'Internship' },
+                ]}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Description</label>
+            <textarea
+              required
+              minLength={10}
+              rows={3}
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Requirements (optional)</label>
+            <textarea
+              rows={3}
+              value={editRequirements}
+              onChange={(e) => setEditRequirements(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditingJob(null)}
+              className="rounded-xl px-4 py-2 text-xs font-semibold border border-slate-300 dark:border-white/15"
+            >
+              Cancel
+            </button>
+            <ProgressButton
+              type="submit"
+              loading={savingEdit}
+              loadingText="Saving..."
+              className="rounded-xl px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              Save Changes
+            </ProgressButton>
+          </div>
+        </form>
+      </GlassModal>
     </div>
   );
 }
+

@@ -25,6 +25,7 @@ public class LeaveController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('MANAGER', 'EMPLOYEE')")
     public ResponseEntity<LeaveResponse> createLeave(
             @AuthenticationPrincipal CustomUserDetails principal,
             @Valid @RequestBody LeaveCreateRequest request

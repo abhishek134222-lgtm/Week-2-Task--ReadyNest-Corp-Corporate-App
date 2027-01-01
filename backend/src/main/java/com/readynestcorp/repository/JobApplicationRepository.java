@@ -8,5 +8,6 @@ import java.util.List;
 public interface JobApplicationRepository extends JpaRepository<JobApplication, Long> {
     boolean existsByJobIdAndVerifiedEmailIgnoreCase(Long jobId, String verifiedEmail);
     List<JobApplication> findAllByOrderByCreatedAtDesc();
+    void deleteByJobId(Long jobId);
 }
 

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Mail } from 'lucide-react';
+import { ChevronDown, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiFetch, ApiError } from '../../lib/api';
 import type { ContactEnquiry, EnquiryStatus } from '../../types';
-import { SkeletonBlock } from '../motion/MotionPrimitives';
+import { OriginMenu, SkeletonBlock } from '../motion/MotionPrimitives';
 
 export function AdminEnquiriesTab() {
   const { token } = useAuth();
@@ -78,15 +78,38 @@ export function AdminEnquiriesTab() {
                 </p>
                 <p className="text-sm text-slate-700 dark:text-slate-200 pt-1">{e.message}</p>
               </div>
-              <select
-                value={e.status}
-                onChange={(ev) => updateStatus(e.id, ev.target.value as EnquiryStatus)}
-                className="shrink-0 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold"
+              <OriginMenu
+                ariaLabel="Enquiry status"
+                trigger={(open) => (
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold">
+                    <span>{e.status}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
+                    />
+                  </span>
+                )}
               >
-                <option value="NEW">NEW</option>
-                <option value="IN_REVIEW">IN_REVIEW</option>
-                <option value="RESOLVED">RESOLVED</option>
-              </select>
+                {(close) =>
+                  (['NEW', 'IN_REVIEW', 'RESOLVED'] as EnquiryStatus[]).map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        close();
+                        if (status !== e.status) void updateStatus(e.id, status);
+                      }}
+                      className={`w-full text-left rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        status === e.status
+                          ? 'bg-indigo-50 dark:bg-sky-950/60 text-indigo-700 dark:text-sky-300'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  ))
+                }
+              </OriginMenu>
             </div>
           ))}
         </div>
@@ -94,3 +117,4 @@ export function AdminEnquiriesTab() {
     </div>
   );
 }
+

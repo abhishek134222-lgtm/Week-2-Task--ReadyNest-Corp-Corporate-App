@@ -128,3 +128,4 @@ export function startBackgroundHealthPing(
     cancelled = true;
   };
 }
+

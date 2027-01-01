@@ -86,3 +86,4 @@ public class ProfileChangeRequest {
     public void setReviewedAt(Instant reviewedAt) { this.reviewedAt = reviewedAt; }
     public Instant getCreatedAt() { return createdAt; }
 }
+

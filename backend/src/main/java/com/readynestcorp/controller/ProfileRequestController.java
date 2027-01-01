@@ -52,3 +52,4 @@ public class ProfileRequestController {
         return profileRequestService.decide(id, dto, principal.getUser());
     }
 }
+

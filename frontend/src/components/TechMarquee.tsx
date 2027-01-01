@@ -107,18 +107,48 @@ const TECH_ITEMS: TechItem[] = [
   },
 ];
 
-function TechChip({ item }: { item: TechItem }) {
+function TechChip({
+  item,
+  index,
+  animateWave = false,
+}: {
+  item: TechItem;
+  index: number;
+  animateWave?: boolean;
+}) {
   return (
-    <div className="shrink-0 inline-flex items-center gap-2.5 rounded-full border border-[#e6e5e2] dark:border-white/15 bg-white dark:bg-white/[0.06] px-4 py-2 shadow-xs">
+    <motion.div
+      animate={
+        animateWave
+          ? {
+              y: [-7, 7, -7],
+              rotate: [-1.1, 1.1, -1.1],
+            }
+          : undefined
+      }
+      transition={
+        animateWave
+          ? {
+              repeat: Infinity,
+              duration: 3.8,
+              ease: 'easeInOut',
+              delay: -(index * 0.42),
+            }
+          : undefined
+      }
+      className="shrink-0 inline-flex items-center gap-2.5 rounded-full border border-[#e6e5e2] dark:border-white/15 bg-white dark:bg-white/[0.06] px-4 py-2 shadow-xs will-change-transform"
+    >
       <span className="inline-flex items-center justify-center shrink-0">
         {item.icon}
       </span>
       <span className="text-sm font-semibold tracking-[-0.01em] text-[#0a0a0a] dark:text-white whitespace-nowrap">
         {item.name}
       </span>
-    </div>
+    </motion.div>
   );
 }
+
+const HEADING_TEXT = 'Modern Tech Stack You Will Ship With';
 
 export function TechMarquee() {
   const reduced = useReducedMotion();
@@ -126,13 +156,33 @@ export function TechMarquee() {
 
   return (
     <div className="space-y-4">
-      <div className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8d8d8d]">
-          Modern Tech Stack You Will Ship With
-        </p>
+      <div className="text-center py-2">
+        <h3
+          aria-label={HEADING_TEXT}
+          className="text-lg sm:text-2xl font-bold tracking-[-0.025em] text-[#0a0a0a] dark:text-white inline-flex flex-wrap justify-center drop-shadow-xs"
+        >
+          {reduced
+            ? HEADING_TEXT
+            : Array.from(HEADING_TEXT).map((ch, i) => (
+                <motion.span
+                  key={i}
+                  aria-hidden="true"
+                  animate={{ y: [-3, 3, -3] }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 3.0,
+                    ease: 'easeInOut',
+                    delay: -(i * 0.1),
+                  }}
+                  className="inline-block whitespace-pre will-change-transform bg-gradient-to-b from-[#0a0a0a] to-[#4f46e5] dark:from-white dark:to-[#2aa88c] bg-clip-text text-transparent"
+                >
+                  {ch}
+                </motion.span>
+              ))}
+        </h3>
       </div>
 
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] py-5">
+      <div className="relative overflow-hidden rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] py-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-12 z-10 bg-gradient-to-r from-[#f1f0ee] dark:from-[#0a0a0a] to-transparent"
@@ -144,8 +194,8 @@ export function TechMarquee() {
 
         {reduced ? (
           <div className="flex flex-wrap items-center justify-center gap-3 px-6">
-            {TECH_ITEMS.map((item) => (
-              <TechChip key={item.name} item={item} />
+            {TECH_ITEMS.map((item, idx) => (
+              <TechChip key={item.name} item={item} index={idx} />
             ))}
           </div>
         ) : (
@@ -160,7 +210,12 @@ export function TechMarquee() {
             }}
           >
             {track.map((item, idx) => (
-              <TechChip key={`${item.name}-${idx}`} item={item} />
+              <TechChip
+                key={`${item.name}-${idx}`}
+                item={item}
+                index={idx}
+                animateWave
+              />
             ))}
           </motion.div>
         )}

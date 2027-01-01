@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Mail, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
+import { ScrollReveal } from './motion/MotionPrimitives';
 import { COMPANY } from '../config/company';
 
 export function Footer() {
   return (
-    <footer className="bg-[#0a0a0a] text-white border-t border-white/10 pb-20 md:pb-10">
+    <footer className="bg-[#0a0a0a] text-white border-t border-white/10 pb-24">
       <div className="max-w-[88rem] mx-auto px-4 sm:px-8 pt-[clamp(3rem,6vw,5rem)] pb-10 space-y-12">
         {/* Call to Action */}
-        <div className="rounded-[2rem] border border-white/15 bg-white/[0.04] p-[clamp(1.75rem,4vw,3.5rem)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <ScrollReveal>
+          <div className="rounded-[2rem] border border-white/15 bg-white/[0.04] p-[clamp(1.75rem,4vw,3.5rem)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-400">
               Start a conversation
@@ -32,7 +34,8 @@ export function Footer() {
               <span>Open Roles</span>
             </Link>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* Footer Columns */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -88,28 +91,19 @@ export function Footer() {
               Platforms &amp; Social
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <a
-                  href={COMPANY.links.internship}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
-                >
-                  <span>Internships</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={COMPANY.links.learn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
-                >
-                  <span>Learning Platform</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </li>
+              {COMPANY.ecosystem.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
+                  >
+                    <span>{item.name}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </li>
+              ))}
               <li>
                 <a
                   href={COMPANY.links.linkedin}
@@ -139,7 +133,7 @@ export function Footer() {
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8d8d8d]">
           <p>&copy; {new Date().getFullYear()} {COMPANY.name}. All rights reserved.</p>
           <Link to="/login" className="hover:text-white transition-colors">
-            Workforce Portal Login
+            WorkSphere Portal Login
           </Link>
         </div>
       </div>

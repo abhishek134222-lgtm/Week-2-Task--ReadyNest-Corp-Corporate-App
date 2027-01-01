@@ -9,3 +9,4 @@ public interface ProfileChangeRequestRepository extends JpaRepository<ProfileCha
     List<ProfileChangeRequest> findByUserIdOrderByCreatedAtDesc(Long userId);
     List<ProfileChangeRequest> findAllByOrderByCreatedAtDesc();
 }
+

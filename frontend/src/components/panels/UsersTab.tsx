@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, Pencil, UserCheck, X as XIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -7,6 +7,7 @@ import type { ProfileChangeRequest, Role, User } from '../../types';
 import {
   GlassModal,
   HoldToConfirmButton,
+  OriginSelect,
   ProgressButton,
   SkeletonBlock,
   SquashToggle,
@@ -24,13 +25,24 @@ export function UsersTab() {
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>('EMPLOYEE');
   const [department, setDepartment] = useState('');
+  const [customDeptMode, setCustomDeptMode] = useState(false);
   const [creating, setCreating] = useState(false);
 
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editName, setEditName] = useState('');
   const [editTitle, setEditTitle] = useState('');
   const [editDept, setEditDept] = useState('');
+  const [editCustomDeptMode, setEditCustomDeptMode] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
+
+  const existingDepartments = useMemo(() => {
+    const set = new Set<string>();
+    for (const u of users) {
+      const d = u.department?.trim();
+      if (d) set.add(d);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [users]);
 
   const [resetPasswords, setResetPasswords] = useState<Record<number, string>>({});
 
@@ -81,6 +93,7 @@ export function UsersTab() {
       setEmail('');
       setPassword('');
       setDepartment('');
+      setCustomDeptMode(false);
       pushToast({ title: 'User created', variant: 'success' });
       await loadUsers();
     } catch (err) {
@@ -99,6 +112,7 @@ export function UsersTab() {
     setEditName(u.fullName);
     setEditTitle(u.jobTitle ?? '');
     setEditDept(u.department ?? '');
+    setEditCustomDeptMode(false);
   };
 
   const handleSaveEdit = async (e: FormEvent) => {
@@ -363,22 +377,57 @@ export function UsersTab() {
               placeholder="Password (min 8)"
               className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
             />
-            <select
+            <OriginSelect<Role>
+              ariaLabel="User role"
               value={role}
-              onChange={(e) => setRole(e.target.value as Role)}
-              className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-            >
-              <option value="EMPLOYEE">Employee</option>
-              <option value="MANAGER">Manager</option>
-              <option value="ADMIN">Admin</option>
-            </select>
-            <input
-              type="text"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              placeholder="Department"
-              className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              onChange={setRole}
+              options={[
+                { value: 'EMPLOYEE', label: 'Employee' },
+                { value: 'MANAGER', label: 'Manager' },
+                { value: 'ADMIN', label: 'Admin' },
+              ]}
             />
+            {existingDepartments.length > 0 && !customDeptMode ? (
+              <OriginSelect
+                ariaLabel="Department"
+                value={department}
+                onChange={(val) => {
+                  if (val === '__custom__') {
+                    setDepartment('');
+                    setCustomDeptMode(true);
+                  } else {
+                    setDepartment(val);
+                  }
+                }}
+                options={[
+                  { value: '', label: 'Department (optional)' },
+                  ...existingDepartments.map((d) => ({ value: d, label: d })),
+                  { value: '__custom__', label: '+ New department...' },
+                ]}
+              />
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  placeholder="Department"
+                  className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                />
+                {existingDepartments.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomDeptMode(false);
+                      setDepartment('');
+                    }}
+                    className="shrink-0 rounded-xl border border-slate-300 dark:border-white/15 px-2.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                  >
+                    List
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <ProgressButton
             type="submit"
@@ -483,12 +532,43 @@ export function UsersTab() {
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1">Department</label>
-            <input
-              type="text"
-              value={editDept}
-              onChange={(e) => setEditDept(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-            />
+            {existingDepartments.length > 0 && !editCustomDeptMode ? (
+              <OriginSelect
+                ariaLabel="Edit department"
+                value={existingDepartments.includes(editDept) ? editDept : ''}
+                onChange={(val) => {
+                  if (val === '__custom__') {
+                    setEditDept('');
+                    setEditCustomDeptMode(true);
+                  } else {
+                    setEditDept(val);
+                  }
+                }}
+                options={[
+                  { value: '', label: 'No department' },
+                  ...existingDepartments.map((d) => ({ value: d, label: d })),
+                  { value: '__custom__', label: '+ New department...' },
+                ]}
+              />
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={editDept}
+                  onChange={(e) => setEditDept(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                />
+                {existingDepartments.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setEditCustomDeptMode(false)}
+                    className="shrink-0 rounded-xl border border-slate-300 dark:border-white/15 px-2.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                  >
+                    List
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <ProgressButton
             type="submit"

@@ -31,6 +31,9 @@ public class LeaveService {
 
     @Transactional
     public LeaveResponse createLeave(User actor, LeaveCreateRequest req) {
+        if (actor.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrators cannot submit leave requests");
+        }
         LocalDate today = LocalDate.now(AttendanceService.IST);
         if (req.startDate().isBefore(today)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Leave start date cannot be in the past");

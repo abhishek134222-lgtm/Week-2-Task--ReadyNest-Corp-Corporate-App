@@ -6,6 +6,7 @@ import { apiFetch, ApiError } from '../../lib/api';
 import type { Project, ProjectStatus, Team, User } from '../../types';
 import {
   HoldToConfirmButton,
+  OriginSelect,
   ProgressButton,
   SkeletonBlock,
   StaggerItem,
@@ -199,20 +200,18 @@ export function TeamsProjectsTab() {
                 placeholder="Team name"
                 className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
               />
-              <select
+              <OriginSelect
+                ariaLabel="Team manager"
                 value={managerId}
-                onChange={(e) => setManagerId(e.target.value)}
-                className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-              >
-                <option value="">No manager assigned</option>
-                {allUsers
-                  .filter((u) => u.role === 'MANAGER' || u.role === 'ADMIN')
-                  .map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.fullName} ({u.role})
-                    </option>
-                  ))}
-              </select>
+                onChange={setManagerId}
+                placeholder="No manager assigned"
+                options={[
+                  { value: '', label: 'No manager assigned' },
+                  ...allUsers
+                    .filter((u) => u.role === 'MANAGER' || u.role === 'ADMIN')
+                    .map((u) => ({ value: String(u.id), label: `${u.fullName} (${u.role})` })),
+                ]}
+              />
               <input
                 type="text"
                 value={teamDesc}
@@ -326,28 +325,24 @@ export function TeamsProjectsTab() {
                 placeholder="Project name"
                 className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
               />
-              <select
-                required
+              <OriginSelect
+                ariaLabel="Project team"
                 value={projTeamId}
-                onChange={(e) => setProjTeamId(e.target.value)}
-                className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-              >
-                {managedTeams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-              <select
+                onChange={setProjTeamId}
+                placeholder="Select team"
+                options={managedTeams.map((t) => ({ value: String(t.id), label: t.name }))}
+              />
+              <OriginSelect<ProjectStatus>
+                ariaLabel="Project status"
                 value={projStatus}
-                onChange={(e) => setProjStatus(e.target.value as ProjectStatus)}
-                className="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-              >
-                <option value="PLANNING">Planning</option>
-                <option value="ACTIVE">Active</option>
-                <option value="ON_HOLD">On Hold</option>
-                <option value="COMPLETED">Completed</option>
-              </select>
+                onChange={setProjStatus}
+                options={[
+                  { value: 'PLANNING', label: 'Planning' },
+                  { value: 'ACTIVE', label: 'Active' },
+                  { value: 'ON_HOLD', label: 'On Hold' },
+                  { value: 'COMPLETED', label: 'Completed' },
+                ]}
+              />
               <input
                 type="date"
                 value={projDeadline}
@@ -407,3 +402,4 @@ export function TeamsProjectsTab() {
     </div>
   );
 }
+

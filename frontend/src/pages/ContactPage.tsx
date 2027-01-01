@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { PublicLayout, ParallaxPageHeader } from '../components/PublicLayout';
-import { ProgressButton } from '../components/motion/MotionPrimitives';
+import { ProgressButton, ScrollReveal } from '../components/motion/MotionPrimitives';
 import { apiFetch, ApiError } from '../lib/api';
 import { useToast } from '../context/ToastContext';
 import { COMPANY } from '../config/company';
@@ -48,13 +48,14 @@ export function ContactPage() {
   return (
     <PublicLayout>
       <ParallaxPageHeader
-        eyebrow="Contact"
-        title={`Get in touch with ${COMPANY.name}.`}
-        subtitle="Send an enquiry directly to our team. No account is required."
+        eyebrow="Institutional Interface"
+        title="Connect with Intelligence."
+        subtitle={`Initiate a strategic protocol for your digital expansion with ${COMPANY.name}.`}
       />
 
       <section className="max-w-[88rem] mx-auto px-4 sm:px-8 py-[clamp(3rem,6vw,5rem)] grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="rounded-[2rem] border border-white/10 bg-[#0a0a0a] text-white p-7 sm:p-9 space-y-6 h-fit">
+        <ScrollReveal className="h-fit">
+          <div className="rounded-[2rem] border border-white/10 bg-[#0a0a0a] text-white p-7 sm:p-9 space-y-6 h-fit">
           <h2 className="text-xl font-bold tracking-[-0.02em]">Office &amp; Channels</h2>
           <div className="space-y-4 text-sm text-slate-300">
             <div className="flex items-start gap-2.5">
@@ -68,24 +69,18 @@ export function ContactPage() {
               </a>
             </div>
             <div className="pt-4 border-t border-white/10 flex flex-col gap-2.5 text-xs font-semibold">
-              <a
-                href={COMPANY.links.internship}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-indigo-300 hover:text-white"
-              >
-                <span>internship.readynest.in</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href={COMPANY.links.learn}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-indigo-300 hover:text-white"
-              >
-                <span>learn.readynest.in</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              {COMPANY.ecosystem.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-indigo-300 hover:text-white"
+                >
+                  <span>{item.name} — {item.url.replace('https://', '')}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              ))}
               <a
                 href={COMPANY.links.linkedin}
                 target="_blank"
@@ -106,9 +101,11 @@ export function ContactPage() {
               </a>
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
-        <div className="lg:col-span-2 rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-7 sm:p-10">
+        <ScrollReveal delay={0.08} className="lg:col-span-2">
+          <div className="rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] p-7 sm:p-10">
           {submitted ? (
             <div className="text-center py-8 space-y-3">
               <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
@@ -212,7 +209,8 @@ export function ContactPage() {
               </ProgressButton>
             </form>
           )}
-        </div>
+          </div>
+        </ScrollReveal>
       </section>
     </PublicLayout>
   );

@@ -98,11 +98,33 @@ public class FormService {
     }
 
     @Transactional
+    public JobOpeningResponse updateJob(Long id, JobOpeningRequest req) {
+        JobOpening job = jobRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Job opening not found"));
+        job.setTitle(req.title().trim());
+        job.setDepartment(req.department().trim());
+        job.setLocation(req.location().trim());
+        job.setEmploymentType(req.employmentType().trim());
+        job.setDescription(req.description().trim());
+        job.setRequirements(req.requirements() != null ? req.requirements().trim() : null);
+        return JobOpeningResponse.from(jobRepository.save(job));
+    }
+
+    @Transactional
     public JobOpeningResponse updateJobStatus(Long id, JobStatus status) {
         JobOpening job = jobRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Job opening not found"));
         job.setStatus(status);
         return JobOpeningResponse.from(jobRepository.save(job));
+    }
+
+    @Transactional
+    public void deleteJob(Long id) {
+        if (!jobRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Job opening not found");
+        }
+        applicationRepository.deleteByJobId(id);
+        jobRepository.deleteById(id);
     }
 
     @Transactional

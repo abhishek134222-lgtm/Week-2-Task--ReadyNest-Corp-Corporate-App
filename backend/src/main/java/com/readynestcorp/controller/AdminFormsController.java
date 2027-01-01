@@ -44,12 +44,26 @@ public class AdminFormsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(formService.createJob(request));
     }
 
+    @PutMapping("/jobs/{id}")
+    public JobOpeningResponse updateJob(
+            @PathVariable Long id,
+            @Valid @RequestBody JobOpeningRequest request
+    ) {
+        return formService.updateJob(id, request);
+    }
+
     @PatchMapping("/jobs/{id}/status")
     public JobOpeningResponse updateJobStatus(
             @PathVariable Long id,
             @Valid @RequestBody JobStatusRequest request
     ) {
         return formService.updateJobStatus(id, request.status());
+    }
+
+    @DeleteMapping("/jobs/{id}")
+    public ResponseEntity<Void> deleteJob(@PathVariable Long id) {
+        formService.deleteJob(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/applications")
