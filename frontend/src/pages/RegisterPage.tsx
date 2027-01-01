@@ -50,20 +50,21 @@ export function RegisterPage() {
   };
 
   return (
-    <PublicLayout>
-      <div className="relative max-w-md mx-auto px-4 py-10 sm:py-12 overflow-hidden sm:overflow-visible">
-        {/* Soft ambient animated glow matching LoginPage */}
-        {!reduced && (
-          <motion.div
-            aria-hidden="true"
-            animate={{
-              scale: [1, 1.08, 1],
-              opacity: [0.45, 0.7, 0.45],
-            }}
-            transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_65%_30%,rgba(42,168,140,0.20),transparent_55%),radial-gradient(circle_at_30%_70%,rgba(79,70,229,0.18),transparent_55%)] blur-2xl will-change-transform"
-          />
-        )}
+    <PublicLayout hideFooter>
+      <div className="relative min-h-[calc(100dvh-5rem)] flex items-center justify-center px-4 py-6 pb-24 overflow-hidden">
+        <div className="relative w-full max-w-md mx-auto">
+          {/* Soft ambient animated glow matching LoginPage */}
+          {!reduced && (
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                scale: [1, 1.08, 1],
+                opacity: [0.45, 0.7, 0.45],
+              }}
+              transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut' }}
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_65%_30%,rgba(42,168,140,0.20),transparent_55%),radial-gradient(circle_at_30%_70%,rgba(79,70,229,0.18),transparent_55%)] blur-2xl will-change-transform"
+            />
+          )}
 
         <motion.div
           initial={reduced ? { opacity: 1 } : { opacity: 0, x: 26, scale: 0.97 }}
@@ -316,6 +317,7 @@ export function RegisterPage() {
             )}
           </AnimatePresence>
         </motion.div>
+        </div>
       </div>
     </PublicLayout>
   );
