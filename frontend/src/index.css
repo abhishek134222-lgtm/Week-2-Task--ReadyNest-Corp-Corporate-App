@@ -6,6 +6,13 @@
   html,
   body {
     font-family: 'Onest', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #ffffff;
+    overscroll-behavior: none;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #0a0a0a;
   }
 
   * {
@@ -18,4 +25,49 @@
     width: 0;
     height: 0;
   }
+}
+
+@keyframes tech-wave-letter {
+  0%, 100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes tech-wave-chip {
+  0%, 100% {
+    transform: translateY(-8px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(1.2deg);
+  }
+}
+
+@keyframes tech-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tech-wave-letter {
+  display: inline-block;
+  animation: tech-wave-letter 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tech-wave-chip {
+  animation: tech-wave-chip 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tech-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tech-marquee-scroll 26s linear infinite;
+  will-change: transform;
 }

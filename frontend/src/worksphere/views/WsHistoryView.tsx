@@ -355,7 +355,14 @@ export function WsHistoryView() {
       </div>
 
       {loading ? (
-        <div className="ws-card p-8 text-center text-sm ws-muted">Loading history...</div>
+        <div className="ws-card ws-divide animate-pulse">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="p-4 space-y-2">
+              <div className="h-4 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
+            </div>
+          ))}
+        </div>
       ) : history.content.length === 0 ? (
         <div className="ws-card p-10 text-center space-y-2">
           <History className="h-8 w-8 ws-muted mx-auto" />

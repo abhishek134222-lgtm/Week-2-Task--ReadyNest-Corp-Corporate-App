@@ -74,6 +74,7 @@ export function HomePage() {
         title={COMPANY.hero.title}
         subtitle={COMPANY.hero.subtitle}
         watermark="READYNEST"
+        watermarkYRatio={0.78}
       />
 
       <section className="max-w-[88rem] mx-auto px-4 sm:px-8 py-[clamp(3rem,6vw,5.5rem)] space-y-[clamp(3.5rem,7vw,6rem)]">

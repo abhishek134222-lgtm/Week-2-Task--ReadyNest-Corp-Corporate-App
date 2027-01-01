@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { InfinityLoader } from './components/InfinityLoader';
@@ -14,8 +14,21 @@ import { CareersPage } from './pages/CareersPage';
 import { ContactPage } from './pages/ContactPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { WorkSphereApp } from './worksphere/WorkSphereApp';
+
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const WorkSphereApp = lazy(() =>
+  import('./worksphere/WorkSphereApp').then((m) => ({ default: m.WorkSphereApp }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#ffffff] dark:bg-[#0a0a0a] text-sm text-slate-500 dark:text-slate-400">
+      Loading workspace...
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -182,7 +195,9 @@ function AnimatedRoutes() {
           path="/admin"
           element={
             <ProtectedRoute allowedRoles={['ADMIN']}>
-              <DashboardPage />
+              <Suspense fallback={<RouteFallback />}>
+                <DashboardPage />
+              </Suspense>
             </ProtectedRoute>
           }
         />
@@ -190,7 +205,9 @@ function AnimatedRoutes() {
           path="/manager"
           element={
             <ProtectedRoute allowedRoles={['MANAGER']}>
-              <DashboardPage />
+              <Suspense fallback={<RouteFallback />}>
+                <DashboardPage />
+              </Suspense>
             </ProtectedRoute>
           }
         />
@@ -198,7 +215,9 @@ function AnimatedRoutes() {
           path="/employee"
           element={
             <ProtectedRoute allowedRoles={['EMPLOYEE']}>
-              <DashboardPage />
+              <Suspense fallback={<RouteFallback />}>
+                <DashboardPage />
+              </Suspense>
             </ProtectedRoute>
           }
         />
@@ -207,7 +226,9 @@ function AnimatedRoutes() {
           path="/app/worksphere"
           element={
             <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'EMPLOYEE']}>
-              <WorkSphereApp />
+              <Suspense fallback={<RouteFallback />}>
+                <WorkSphereApp />
+              </Suspense>
             </ProtectedRoute>
           }
         />

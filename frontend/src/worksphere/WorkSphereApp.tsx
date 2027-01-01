@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Award,
@@ -48,6 +48,16 @@ import './worksphere.css';
 
 type WsTab = 'overview' | 'tasks' | 'projects' | 'history' | 'reports';
 
+const VALID_WS_TABS = new Set<WsTab>(['overview', 'tasks', 'projects', 'history', 'reports']);
+
+function getInitials(name?: string | null): string {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return parts.length >= 2
+    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    : parts[0].slice(0, 2).toUpperCase();
+}
+
 export function WorkSphereApp() {
   const { user, token, dashboardPath, serverStatus } = useAuth();
   const { dark, toggleTheme } = useTheme();
@@ -59,7 +69,18 @@ export function WorkSphereApp() {
   const isManager = role === 'MANAGER';
   const canManage = isAdmin || isManager;
 
-  const [activeTab, setActiveTab] = useState<WsTab>('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get('tab') as WsTab | null;
+  const activeTab: WsTab = rawTab && VALID_WS_TABS.has(rawTab) ? rawTab : 'overview';
+  const setActiveTab = (tab: WsTab) => {
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'overview') {
+      next.delete('tab');
+    } else {
+      next.set('tab', tab);
+    }
+    setSearchParams(next, { replace: true });
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [summary, setSummary] = useState<WsDashboardSummary | null>(null);
   const [tasks, setTasks] = useState<WsTask[]>([]);
@@ -211,8 +232,10 @@ export function WorkSphereApp() {
     setTaskModalOpen(true);
   }
 
-  async function handleStatusChange(taskId: number, nextStatus: WsTaskStatus) {
+  async function handleStatusChange(taskId: number, nextStatus: WsTaskStatus, isUndo = false) {
     const previous = tasks;
+    const prevTask = tasks.find((t) => t.id === taskId);
+    const previousStatus = prevTask?.status;
     const todayIso = getLocalTodayIso();
     setTasks((prev) =>
       prev.map((t) =>
@@ -223,7 +246,17 @@ export function WorkSphereApp() {
     );
     try {
       const updated = await api.updateTaskStatus(taskId, nextStatus);
-      pushToast({ title: 'Task status updated', variant: 'success' });
+      pushToast({
+        title: isUndo ? 'Status restored' : 'Task status updated',
+        description: prevTask ? `"${prevTask.title}" → ${nextStatus.replace('_', ' ')}` : undefined,
+        variant: 'success',
+        onUndo:
+          !isUndo && previousStatus && previousStatus !== nextStatus
+            ? () => {
+                void handleStatusChange(taskId, previousStatus, true);
+              }
+            : undefined,
+      });
       if (detailTask?.id === taskId) setDetailTask(updated);
       const [summaryData, tasksData] = await Promise.all([api.dashboardSummary(), api.listTasks()]);
       setSummary(summaryData);
@@ -587,7 +620,24 @@ export function WorkSphereApp() {
             )}
 
             {loading ? (
-              <div className="ws-card p-8 text-center text-sm ws-muted">Loading workspace...</div>
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="ws-card p-5 h-24 animate-pulse">
+                      <div className="h-3 w-20 rounded bg-slate-200 dark:bg-slate-700 mb-3" />
+                      <div className="h-7 w-12 rounded bg-slate-200 dark:bg-slate-700" />
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  {[0, 1].map((i) => (
+                    <div key={i} className="ws-card p-5 h-44 animate-pulse">
+                      <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-700 mb-4" />
+                      <div className="h-24 w-full rounded-lg bg-slate-100 dark:bg-slate-800" />
+                    </div>
+                  ))}
+                </div>
+              </div>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -654,11 +704,19 @@ export function WorkSphereApp() {
                         <div className="ws-divide">
                           {workloads.slice(0, 8).map((w) => (
                             <div key={w.id} className="py-2.5 flex items-center justify-between gap-3">
-                              <div className="min-w-0">
-                                <p className="text-sm font-medium ws-text truncate">{w.name}</p>
-                                <p className="text-xs ws-muted">
-                                  {w.role} • {w.completedTasks} completed
-                                </p>
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  aria-hidden="true"
+                                  className="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-700 dark:bg-sky-400/20 dark:text-sky-300 text-xs font-bold inline-flex items-center justify-center shrink-0"
+                                >
+                                  {getInitials(w.name)}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium ws-text truncate">{w.name}</p>
+                                  <p className="text-xs ws-muted">
+                                    {w.role} • {w.completedTasks} completed
+                                  </p>
+                                </div>
                               </div>
                               <div className="flex items-center gap-2 shrink-0 text-xs">
                                 <span className="ws-raised px-2 py-0.5 rounded-full font-medium">

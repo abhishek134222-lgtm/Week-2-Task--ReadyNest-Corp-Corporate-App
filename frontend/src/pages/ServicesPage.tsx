@@ -229,6 +229,7 @@ export function ServicesPage() {
         eyebrow="Infrastructure Suite"
         title="The Protocol."
         subtitle="A comprehensive directory of institutional business operating layers, software services, and ecosystems."
+        watermarkYRatio={0.78}
       />
 
       <LayoutGroup id="services-shared-morph">

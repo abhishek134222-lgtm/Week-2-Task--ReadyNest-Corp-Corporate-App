@@ -38,7 +38,7 @@ export function AboutPage() {
     <PublicLayout>
       {/* Top Hero Header with Hanging ID Card beside Institutional Stability */}
       <section className="relative overflow-x-clip border-b border-[#e6e5e2] dark:border-white/10 bg-[#ffffff] dark:bg-[#0a0a0a]">
-        <ParticleWatermark text="READYNEST" />
+        <ParticleWatermark text="READYNEST" yRatio={0.68} />
 
         <div className="relative z-10 max-w-[88rem] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 pt-[clamp(3.5rem,7vw,6.5rem)] pb-[clamp(2rem,4vw,5rem)]">

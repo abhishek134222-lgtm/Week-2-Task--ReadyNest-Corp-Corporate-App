@@ -275,7 +275,16 @@ export function WsProjectsView() {
       </div>
 
       {loading ? (
-        <div className="ws-card p-8 text-center text-sm ws-muted">Loading projects...</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="ws-card p-5 space-y-3 animate-pulse">
+              <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 mt-4" />
+              <div className="h-8 w-full rounded-lg bg-slate-100 dark:bg-slate-800 mt-3" />
+            </div>
+          ))}
+        </div>
       ) : filteredProjects.length === 0 ? (
         <div className="ws-card p-10 text-center space-y-2">
           <Folder className="h-8 w-8 ws-muted mx-auto" />

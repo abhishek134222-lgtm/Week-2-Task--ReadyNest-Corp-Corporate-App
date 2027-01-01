@@ -46,11 +46,13 @@ export function ContactPage() {
   };
 
   return (
-    <PublicLayout>
+    <PublicLayout hideFooter>
       <ParallaxPageHeader
         eyebrow="Institutional Interface"
         title="Connect with Intelligence."
         subtitle={`Initiate a strategic protocol for your digital expansion with ${COMPANY.name}.`}
+        watermarkYRatio={0.78}
+        extraBottomPadding
       />
 
       <section className="max-w-[88rem] mx-auto px-4 sm:px-8 py-[clamp(3rem,6vw,5rem)] grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -81,7 +81,21 @@ export function WsReportsView() {
       )}
 
       {loading ? (
-        <div className="ws-card p-8 text-center text-sm ws-muted">Loading reports...</div>
+        <div className="space-y-5 animate-pulse">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="ws-card p-5 h-24">
+                <div className="h-3 w-20 rounded bg-slate-200 dark:bg-slate-700 mb-3" />
+                <div className="h-7 w-12 rounded bg-slate-200 dark:bg-slate-700" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {[0, 1].map((i) => (
+              <div key={i} className="ws-card p-5 h-44 bg-slate-100/50 dark:bg-slate-800/30" />
+            ))}
+          </div>
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

@@ -5,7 +5,7 @@ import { PublicLayout } from '../components/PublicLayout';
 import { ProgressButton } from '../components/motion/MotionPrimitives';
 import { apiFetch, ApiError } from '../lib/api';
 import { useToast } from '../context/ToastContext';
-import { CheckCircle2, UserPlus } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, UserPlus } from 'lucide-react';
 
 export function RegisterPage() {
   const { pushToast } = useToast();
@@ -13,6 +13,7 @@ export function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [jobTitle, setJobTitle] = useState('');
   const [department, setDepartment] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -199,15 +200,56 @@ export function RegisterPage() {
                     <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Password (min 8 chars)
                     </label>
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      autoComplete="new-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 pl-3.5 pr-10 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((s) => !s)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {password.length > 0 && (() => {
+                      let score = 0;
+                      if (password.length >= 8) score++;
+                      if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+                      if (/\d/.test(password)) score++;
+                      if (/[^A-Za-z0-9]/.test(password)) score++;
+                      const label =
+                        score <= 1 ? 'Weak' : score === 2 ? 'Fair' : score === 3 ? 'Good' : 'Strong';
+                      const color =
+                        score <= 1
+                          ? 'bg-rose-500'
+                          : score === 2
+                            ? 'bg-amber-500'
+                            : score === 3
+                              ? 'bg-sky-500'
+                              : 'bg-emerald-500';
+                      return (
+                        <div className="mt-2 space-y-1">
+                          <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${color}`}
+                              style={{ width: `${Math.max(25, score * 25)}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                            <span>Strength: <strong className="font-semibold text-slate-700 dark:text-slate-200">{label}</strong></span>
+                            <span>{password.length >= 8 ? '8+ chars ✓' : `${8 - password.length} more chars`}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </motion.div>
                   <motion.div
                     initial={reduced ? false : { opacity: 0, y: 10 }}

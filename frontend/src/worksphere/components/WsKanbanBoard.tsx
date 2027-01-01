@@ -35,6 +35,14 @@ const COLUMNS: {
 
 const PRIORITY_RANK: Record<string, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
 
+function getInitials(name?: string | null): string {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return parts.length >= 2
+    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    : parts[0].slice(0, 2).toUpperCase();
+}
+
 export function WsKanbanBoard({
   tasks,
   currentUserId,
@@ -55,6 +63,7 @@ export function WsKanbanBoard({
   const [projectFilter, setProjectFilter] = useState('ALL');
   const [assigneeFilter, setAssigneeFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('dueDate');
+  const [dragOverCol, setDragOverCol] = useState<WsTaskStatus | null>(null);
 
   const projectOptions = useMemo(() => {
     const map = new Map<string, string>();
@@ -125,6 +134,7 @@ export function WsKanbanBoard({
 
   function handleDrop(e: DragEvent, targetStatus: WsTaskStatus) {
     e.preventDefault();
+    setDragOverCol(null);
     if (!canChangeStatus) return;
     const taskId = Number(e.dataTransfer.getData('text/plain'));
     if (!taskId) return;
@@ -230,9 +240,19 @@ export function WsKanbanBoard({
           return (
             <div
               key={col.key}
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (dragOverCol !== col.key) setDragOverCol(col.key);
+              }}
+              onDragLeave={() => {
+                if (dragOverCol === col.key) setDragOverCol(null);
+              }}
               onDrop={(e) => handleDrop(e, col.key)}
-              className={`rounded-xl border p-3.5 sm:p-4 flex flex-col gap-3 ${col.containerClass}`}
+              className={`rounded-xl border p-3.5 sm:p-4 flex flex-col gap-3 transition-[border-color,box-shadow,background-color] duration-150 ${col.containerClass} ${
+                dragOverCol === col.key
+                  ? 'ring-2 ring-indigo-500/60 border-indigo-400 dark:border-sky-400'
+                  : ''
+              }`}
             >
               <div className="flex items-center justify-between px-1 pb-1">
                 <div className="flex items-center gap-2">
@@ -276,7 +296,17 @@ export function WsKanbanBoard({
                       <p className="text-xs ws-muted ws-wrap mb-3">{task.projectName}</p>
 
                       <div className="flex items-center justify-between gap-2 text-xs ws-muted pt-1">
-                        <span className="truncate">{task.assignedToName || 'Unassigned'}</span>
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          {task.assignedToName && (
+                            <span
+                              aria-hidden="true"
+                              className="w-5 h-5 rounded-full bg-indigo-500/15 text-indigo-700 dark:bg-sky-400/20 dark:text-sky-300 text-[10px] font-bold inline-flex items-center justify-center shrink-0"
+                            >
+                              {getInitials(task.assignedToName)}
+                            </span>
+                          )}
+                          <span className="truncate">{task.assignedToName || 'Unassigned'}</span>
+                        </span>
                         {task.status === 'DONE' ? (
                           <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium shrink-0">
                             <CheckCircle2 className="h-3.5 w-3.5" />

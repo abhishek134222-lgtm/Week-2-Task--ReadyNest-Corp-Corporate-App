@@ -302,6 +302,7 @@ export function CareersPage() {
         eyebrow="Careers"
         title="Build reliable systems with ReadyNestCorp."
         subtitle="Explore open positions across our engineering and operations teams."
+        watermarkYRatio={0.78}
       />
 
       <section className="max-w-[88rem] mx-auto px-4 sm:px-8 py-[clamp(2.5rem,5vw,4rem)] space-y-6">

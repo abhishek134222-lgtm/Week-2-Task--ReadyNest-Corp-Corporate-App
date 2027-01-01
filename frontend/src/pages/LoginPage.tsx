@@ -5,7 +5,7 @@ import { PublicLayout } from '../components/PublicLayout';
 import { useAuth, dashboardPathForRole } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ApiError, type ServerStatus } from '../lib/api';
-import { AlertCircle, Loader2, Lock, RefreshCw } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, RefreshCw } from 'lucide-react';
 
 export function LoginPage() {
   const { login, serverStatus, healthAttempt, retryServerCheck } = useAuth();
@@ -15,6 +15,7 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [waitingNote, setWaitingNote] = useState<string | null>(null);
@@ -97,19 +98,20 @@ export function LoginPage() {
 
   return (
     <PublicLayout hideFooter>
-      <div className="relative max-w-md mx-auto px-4 py-10 sm:py-14 overflow-hidden sm:overflow-visible">
-        {/* Soft ambient animated glow behind the login card */}
-        {!reduced && (
-          <motion.div
-            aria-hidden="true"
-            animate={{
-              scale: [1, 1.08, 1],
-              opacity: [0.45, 0.7, 0.45],
-            }}
-            transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(79,70,229,0.20),transparent_55%),radial-gradient(circle_at_70%_70%,rgba(42,168,140,0.18),transparent_55%)] blur-2xl will-change-transform"
-          />
-        )}
+      <div className="relative min-h-[calc(100dvh-5rem)] flex items-center justify-center px-4 py-6 pb-24 sm:pb-24 overflow-hidden">
+        <div className="relative w-full max-w-md mx-auto">
+          {/* Soft ambient animated glow behind the login card */}
+          {!reduced && (
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                scale: [1, 1.08, 1],
+                opacity: [0.45, 0.7, 0.45],
+              }}
+              transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut' }}
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(79,70,229,0.20),transparent_55%),radial-gradient(circle_at_70%_70%,rgba(42,168,140,0.18),transparent_55%)] blur-2xl will-change-transform"
+            />
+          )}
 
         <motion.div
           initial={reduced ? { opacity: 1 } : { opacity: 0, x: -26, scale: 0.97 }}
@@ -268,16 +270,26 @@ export function LoginPage() {
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                 Password
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
-                className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  className="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-950 pl-3.5 pr-10 py-2.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </motion.div>
 
             <motion.div
@@ -403,6 +415,7 @@ export function LoginPage() {
             </Link>
           </motion.p>
         </motion.div>
+        </div>
       </div>
     </PublicLayout>
   );

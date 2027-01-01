@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 interface TechItem {
   name: string;
@@ -110,33 +109,14 @@ const TECH_ITEMS: TechItem[] = [
 function TechChip({
   item,
   index,
-  animateWave = false,
 }: {
   item: TechItem;
   index: number;
-  animateWave?: boolean;
 }) {
   return (
-    <motion.div
-      animate={
-        animateWave
-          ? {
-              y: [-7, 7, -7],
-              rotate: [-1.1, 1.1, -1.1],
-            }
-          : undefined
-      }
-      transition={
-        animateWave
-          ? {
-              repeat: Infinity,
-              duration: 3.8,
-              ease: 'easeInOut',
-              delay: -(index * 0.42),
-            }
-          : undefined
-      }
-      className="shrink-0 inline-flex items-center gap-2.5 rounded-full border border-[#e6e5e2] dark:border-white/15 bg-white dark:bg-white/[0.06] px-4 py-2 shadow-xs will-change-transform"
+    <div
+      style={{ animationDelay: `${-(index * 0.4)}s` }}
+      className="tech-wave-chip shrink-0 inline-flex items-center gap-2.5 rounded-full border border-[#e6e5e2] dark:border-white/15 bg-white dark:bg-white/[0.06] px-4 py-2 shadow-xs"
     >
       <span className="inline-flex items-center justify-center shrink-0">
         {item.icon}
@@ -144,14 +124,13 @@ function TechChip({
       <span className="text-sm font-semibold tracking-[-0.01em] text-[#0a0a0a] dark:text-white whitespace-nowrap">
         {item.name}
       </span>
-    </motion.div>
+    </div>
   );
 }
 
 const HEADING_TEXT = 'Modern Tech Stack You Will Ship With';
 
 export function TechMarquee() {
-  const reduced = useReducedMotion();
   const track = [...TECH_ITEMS, ...TECH_ITEMS];
 
   return (
@@ -161,28 +140,20 @@ export function TechMarquee() {
           aria-label={HEADING_TEXT}
           className="text-lg sm:text-2xl font-bold tracking-[-0.025em] text-[#0a0a0a] dark:text-white inline-flex flex-wrap justify-center drop-shadow-xs"
         >
-          {reduced
-            ? HEADING_TEXT
-            : Array.from(HEADING_TEXT).map((ch, i) => (
-                <motion.span
-                  key={i}
-                  aria-hidden="true"
-                  animate={{ y: [-3, 3, -3] }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 3.0,
-                    ease: 'easeInOut',
-                    delay: -(i * 0.1),
-                  }}
-                  className="inline-block whitespace-pre will-change-transform bg-gradient-to-b from-[#0a0a0a] to-[#4f46e5] dark:from-white dark:to-[#2aa88c] bg-clip-text text-transparent"
-                >
-                  {ch}
-                </motion.span>
-              ))}
+          {Array.from(HEADING_TEXT).map((ch, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              style={{ animationDelay: `${-(i * 0.09)}s` }}
+              className="tech-wave-letter whitespace-pre bg-gradient-to-b from-[#0a0a0a] to-[#4f46e5] dark:from-white dark:to-[#2aa88c] bg-clip-text text-transparent"
+            >
+              {ch}
+            </span>
+          ))}
         </h3>
       </div>
 
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] py-8">
+      <div className="tech-marquee-wrapper relative overflow-hidden rounded-[2rem] border border-[#e6e5e2] dark:border-white/10 bg-[#f1f0ee] dark:bg-white/[0.04] py-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-12 z-10 bg-gradient-to-r from-[#f1f0ee] dark:from-[#0a0a0a] to-transparent"
@@ -192,33 +163,15 @@ export function TechMarquee() {
           className="pointer-events-none absolute inset-y-0 right-0 w-12 z-10 bg-gradient-to-l from-[#f1f0ee] dark:from-[#0a0a0a] to-transparent"
         />
 
-        {reduced ? (
-          <div className="flex flex-wrap items-center justify-center gap-3 px-6">
-            {TECH_ITEMS.map((item, idx) => (
-              <TechChip key={item.name} item={item} index={idx} />
-            ))}
-          </div>
-        ) : (
-          <motion.div
-            className="flex w-max items-center gap-4 px-2"
-            animate={{ x: ['0%', '-50%'] }}
-            transition={{
-              repeat: Infinity,
-              repeatType: 'loop',
-              duration: 28,
-              ease: 'linear',
-            }}
-          >
-            {track.map((item, idx) => (
-              <TechChip
-                key={`${item.name}-${idx}`}
-                item={item}
-                index={idx}
-                animateWave
-              />
-            ))}
-          </motion.div>
-        )}
+        <div className="tech-marquee-track items-center gap-4 px-2">
+          {track.map((item, idx) => (
+            <TechChip
+              key={`${item.name}-${idx}`}
+              item={item}
+              index={idx}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

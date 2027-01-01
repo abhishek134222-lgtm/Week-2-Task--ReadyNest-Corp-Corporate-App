@@ -22,9 +22,11 @@ interface Particle {
 export function ParticleWatermark({
   text = 'READYNEST',
   className = '',
+  yRatio = 0.54,
 }: {
   text?: string;
   className?: string;
+  yRatio?: number;
 }) {
   const reduced = useReducedMotion();
   const { dark } = useTheme();
@@ -85,7 +87,7 @@ export function ParticleWatermark({
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
       octx.fillStyle = '#000';
-      octx.fillText(text, width / 2, height * 0.54);
+      octx.fillText(text, width / 2, height * yRatio);
 
       const img = octx.getImageData(0, 0, width, height).data;
       const step = width < 640 ? 2 : 3;
@@ -217,13 +219,14 @@ export function ParticleWatermark({
       window.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('mouseleave', onLeave);
     };
-  }, [text, reduced]);
+  }, [text, reduced, yRatio]);
 
   if (reduced) {
     return (
       <div
         aria-hidden="true"
-        className={`pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden ${className}`}
+        className={`pointer-events-none select-none absolute inset-0 flex justify-center overflow-hidden ${className}`}
+        style={{ alignItems: `${Math.round(yRatio * 100)}%` }}
       >
         <span className="font-extrabold tracking-[-0.04em] leading-none text-[clamp(2.5rem,13.5vw,13.5rem)] text-[#0a0a0a]/[0.05] dark:text-white/[0.05] whitespace-nowrap">
           {text}
