@@ -67,7 +67,6 @@ class FormsAndGoogleAuthTests {
     void contactFormIsPublicValidatedAndRateLimited() throws Exception {
         // Validation rejects short message
         mockMvc.perform(post("/api/public/contact")
-                        .header("X-Forwarded-For", "192.168.10.50")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Riya","email":"riya@example.com","subject":"Hi","message":"Short"}
@@ -77,7 +76,6 @@ class FormsAndGoogleAuthTests {
         // 5 valid submissions succeed
         for (int i = 0; i < 5; i++) {
             mockMvc.perform(post("/api/public/contact")
-                            .header("X-Forwarded-For", "192.168.10.50")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                     {"name":"Riya","email":"riya@example.com","subject":"Partnership","message":"Looking to collaborate with ReadyNestCorp."}
@@ -88,7 +86,6 @@ class FormsAndGoogleAuthTests {
 
         // 6th is rate limited
         mockMvc.perform(post("/api/public/contact")
-                        .header("X-Forwarded-For", "192.168.10.50")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Riya","email":"riya@example.com","subject":"Partnership","message":"Looking to collaborate with ReadyNestCorp."}

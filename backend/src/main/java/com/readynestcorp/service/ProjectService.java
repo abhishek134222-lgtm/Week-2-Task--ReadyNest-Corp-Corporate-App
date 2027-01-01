@@ -76,6 +76,7 @@ public class ProjectService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
         enforceTeamWriteAccess(actor, project.getTeam());
         projectRepository.delete(project);
+        projectRepository.flush();
     }
 
     private void enforceTeamWriteAccess(User actor, Team team) {

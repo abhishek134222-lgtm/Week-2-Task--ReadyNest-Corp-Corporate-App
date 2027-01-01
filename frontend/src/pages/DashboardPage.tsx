@@ -24,7 +24,6 @@ export function DashboardPage() {
         ? [
             { id: 'attendance', label: 'Attendance & Leave' },
             { id: 'teams', label: 'Teams & Projects' },
-            { id: 'users', label: 'Team Approvals' },
           ]
         : [
             { id: 'attendance', label: 'Attendance & Leave' },
@@ -48,7 +47,7 @@ export function DashboardPage() {
     >
       {activeTab === 'attendance' && <AttendanceLeaveTab />}
       {activeTab === 'teams' && <TeamsProjectsTab />}
-      {activeTab === 'users' && (role === 'ADMIN' || role === 'MANAGER') && <UsersTab />}
+      {activeTab === 'users' && role === 'ADMIN' && <UsersTab />}
       {activeTab === 'enquiries' && role === 'ADMIN' && <AdminEnquiriesTab />}
       {activeTab === 'careers' && role === 'ADMIN' && <AdminCareersTab />}
     </DashboardLayout>

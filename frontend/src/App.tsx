@@ -15,6 +15,7 @@ import { ContactPage } from './pages/ContactPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { WorkSphereApp } from './worksphere/WorkSphereApp';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -204,6 +205,14 @@ export default function App() {
                   }
                 />
 
+                <Route
+                  path="/app/worksphere"
+                  element={
+                    <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'EMPLOYEE']}>
+                      <WorkSphereApp />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>

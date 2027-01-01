@@ -58,8 +58,13 @@ public class UserService {
     public UserResponse approveUser(Long id, Role actorRole) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        if (actorRole == Role.MANAGER && user.getRole() != Role.EMPLOYEE) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Managers can only approve employee accounts");
+        if (actorRole == Role.MANAGER) {
+            if (user.getRole() != Role.EMPLOYEE) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Managers can only approve employee accounts");
+            }
+            if (user.getStatus() != AccountStatus.PENDING) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Managers can only approve pending employee accounts");
+            }
         }
         user.setStatus(AccountStatus.ACTIVE);
         user.setActive(true);
@@ -70,8 +75,13 @@ public class UserService {
     public UserResponse rejectUser(Long id, Role actorRole) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        if (actorRole == Role.MANAGER && user.getRole() != Role.EMPLOYEE) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Managers can only reject employee accounts");
+        if (actorRole == Role.MANAGER) {
+            if (user.getRole() != Role.EMPLOYEE) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Managers can only reject employee accounts");
+            }
+            if (user.getStatus() != AccountStatus.PENDING) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Managers can only reject pending employee accounts");
+            }
         }
         user.setStatus(AccountStatus.REJECTED);
         user.setActive(false);
@@ -135,6 +145,7 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot delete another admin account");
         }
         userRepository.deleteById(id);
+        userRepository.flush();
     }
 
     private String trimOrNull(String val) {
