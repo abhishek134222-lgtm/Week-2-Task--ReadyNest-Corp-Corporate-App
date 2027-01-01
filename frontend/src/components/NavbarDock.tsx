@@ -652,19 +652,34 @@ export function NavbarDock() {
                 </button>
 
                 {user ? (
-                  <Link
-                    to={dashboardPath()}
-                    className="inline-block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-                  >
-                    <MagneticAura
-                      alwaysShine
-                      className="rounded-full shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
-                      innerClassName="gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold bg-[#141414] text-white"
+                  <>
+                    <Link
+                      to="/app/worksphere"
+                      className="inline-block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                     >
-                      <LayoutDashboard className="relative z-10 w-4 h-4 text-[#2aa88c]" />
-                      <span className="relative z-10 tracking-[-0.01em]">Dashboard</span>
-                    </MagneticAura>
-                  </Link>
+                      <MagneticAura
+                        alwaysShine
+                        className="rounded-full shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
+                        innerClassName="gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold bg-[#141414] text-white"
+                      >
+                        <Layers className="relative z-10 w-4 h-4 text-[#38bdf8]" />
+                        <span className="relative z-10 tracking-[-0.01em]">WorkSphere</span>
+                      </MagneticAura>
+                    </Link>
+                    <Link
+                      to={dashboardPath()}
+                      className="inline-block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                    >
+                      <MagneticAura
+                        alwaysShine
+                        className="rounded-full shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
+                        innerClassName="gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold bg-[#141414] text-white"
+                      >
+                        <LayoutDashboard className="relative z-10 w-4 h-4 text-[#2aa88c]" />
+                        <span className="relative z-10 tracking-[-0.01em]">Dashboard</span>
+                      </MagneticAura>
+                    </Link>
+                  </>
                 ) : (
                   <Link
                     to="/login"

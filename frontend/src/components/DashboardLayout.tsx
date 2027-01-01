@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronDown, ExternalLink, Globe, LogOut, Moon, Shield, Sun, User as UserIcon, Volume2, VolumeX } from 'lucide-react';
 import { Logo } from './Logo';
 import { MagneticAura } from './NavbarDock';
-import { COMPANY } from '../config/company';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
@@ -221,10 +220,8 @@ export function DashboardLayout({
                 <span className="relative z-10">Public Site</span>
               </MagneticAura>
             </Link>
-            <a
-              href={COMPANY.links.app}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/app/worksphere"
               className="hidden sm:inline-block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <MagneticAura
@@ -235,7 +232,7 @@ export function DashboardLayout({
                 <span className="relative z-10">Open WorkSphere</span>
                 <ExternalLink className="relative z-10 w-3.5 h-3.5 text-[#2aa88c]" />
               </MagneticAura>
-            </a>
+            </Link>
             <button
               type="button"
               data-no-click-sound="true"
