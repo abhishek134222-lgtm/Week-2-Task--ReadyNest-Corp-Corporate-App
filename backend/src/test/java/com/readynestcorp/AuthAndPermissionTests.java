@@ -188,14 +188,12 @@ class AuthAndPermissionTests {
     void loginRateLimiterBlocksAfterFiveFailures() throws Exception {
         for (int i = 0; i < 5; i++) {
             mockMvc.perform(post("/api/auth/login")
-                            .header("X-Forwarded-For", "10.0.0.99")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"email\":\"ratelimit@readynestcorp.test\",\"password\":\"WrongPass123!\"}"))
                     .andExpect(status().isUnauthorized());
         }
 
         mockMvc.perform(post("/api/auth/login")
-                        .header("X-Forwarded-For", "10.0.0.99")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"ratelimit@readynestcorp.test\",\"password\":\"WrongPass123!\"}"))
                 .andExpect(status().isTooManyRequests());

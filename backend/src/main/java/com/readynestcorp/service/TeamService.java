@@ -46,14 +46,13 @@ public class TeamService {
         if (req.managerId() != null) {
             User manager = userRepository.findById(req.managerId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager user not found"));
-            if (manager.getRole() == Role.EMPLOYEE) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team manager must have MANAGER or ADMIN role");
+            if (manager.getRole() != Role.MANAGER) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team manager must have MANAGER role");
             }
             team.setManager(manager);
         }
         if (req.memberIds() != null && !req.memberIds().isEmpty()) {
-            Set<User> members = new HashSet<>(userRepository.findAllById(req.memberIds()));
-            team.setMembers(members);
+            team.setMembers(resolveAndValidateMembers(req.memberIds()));
         }
         return TeamResponse.from(teamRepository.save(team));
     }
@@ -78,8 +77,8 @@ public class TeamService {
             if (req.managerId() != null) {
                 User manager = userRepository.findById(req.managerId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager user not found"));
-                if (manager.getRole() == Role.EMPLOYEE) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team manager must have MANAGER or ADMIN role");
+                if (manager.getRole() != Role.MANAGER) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team manager must have MANAGER role");
                 }
                 team.setManager(manager);
             } else {
@@ -88,7 +87,7 @@ public class TeamService {
         }
 
         if (req.memberIds() != null) {
-            team.setMembers(new HashSet<>(userRepository.findAllById(req.memberIds())));
+            team.setMembers(resolveAndValidateMembers(req.memberIds()));
         }
 
         return TeamResponse.from(teamRepository.save(team));
@@ -100,6 +99,20 @@ public class TeamService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Team not found");
         }
         teamRepository.deleteById(id);
+        teamRepository.flush();
+    }
+
+    private Set<User> resolveAndValidateMembers(Set<Long> memberIds) {
+        List<User> found = userRepository.findAllById(memberIds);
+        if (found.size() != memberIds.size()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "One or more team member users not found");
+        }
+        for (User member : found) {
+            if (member.getRole() != Role.EMPLOYEE) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team members must have EMPLOYEE role");
+            }
+        }
+        return new HashSet<>(found);
     }
 }
 
