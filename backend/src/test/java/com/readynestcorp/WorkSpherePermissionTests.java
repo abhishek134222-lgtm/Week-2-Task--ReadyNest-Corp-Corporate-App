@@ -31,6 +31,7 @@ class WorkSpherePermissionTests {
     @Autowired private TeamRepository teamRepository;
     @Autowired private ProjectRepository projectRepository;
     @Autowired private JobOpeningRepository jobOpeningRepository;
+    @Autowired private AttendanceRepository attendanceRepository;
     @Autowired private WsTaskRepository wsTaskRepository;
     @Autowired private WsKudosRepository wsKudosRepository;
 
@@ -42,9 +43,16 @@ class WorkSpherePermissionTests {
         wsTaskRepository.deleteAll();
         projectRepository.deleteAll();
         teamRepository.deleteAll();
+        attendanceRepository.deleteAll();
         userRepository.findAll().stream()
                 .filter(u -> u.getRole() != Role.ADMIN)
                 .forEach(u -> userRepository.deleteById(u.getId()));
+    }
+
+    private void checkIn(String token) throws Exception {
+        mockMvc.perform(post("/api/attendance/check-in")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isCreated());
     }
 
     private String login(String email, String password) throws Exception {
@@ -144,6 +152,13 @@ class WorkSpherePermissionTests {
                         .header("Authorization", "Bearer " + mgrToken))
                 .andExpect(status().isForbidden());
 
+        // Manager cannot access WorkSphere assignees until checked in
+        mockMvc.perform(get("/api/worksphere/assignees")
+                        .header("Authorization", "Bearer " + mgrToken))
+                .andExpect(status().isForbidden());
+
+        checkIn(mgrToken);
+
         // Manager can still view their own team members for assigning
         mockMvc.perform(get("/api/worksphere/assignees")
                         .header("Authorization", "Bearer " + mgrToken))
@@ -233,7 +248,8 @@ class WorkSpherePermissionTests {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isConflict());
 
-        // Create task in project
+        // Create task in project (check in first)
+        checkIn(adminToken);
         mockMvc.perform(post("/api/worksphere/tasks")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -282,6 +298,10 @@ class WorkSpherePermissionTests {
         String mgr1Token = login("wsmgr1@readynestcorp.test", "Password123!");
         String mgr2Token = login("wsmgr2@readynestcorp.test", "Password123!");
         String emp1Token = login("wsemp1@readynestcorp.test", "Password123!");
+
+        checkIn(mgr1Token);
+        checkIn(mgr2Token);
+        checkIn(emp1Token);
 
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
         LocalDate tomorrow = today.plusDays(1);

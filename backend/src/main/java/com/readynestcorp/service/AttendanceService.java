@@ -58,6 +58,12 @@ public class AttendanceService {
     }
 
     @Transactional(readOnly = true)
+    public boolean hasCheckedInToday(Long userId) {
+        LocalDate today = LocalDate.now(IST);
+        return attendanceRepository.findByUserIdAndWorkDate(userId, today).isPresent();
+    }
+
+    @Transactional(readOnly = true)
     public List<AttendanceResponse> myHistory(User actor) {
         return attendanceRepository.findByUserIdOrderByWorkDateDesc(actor.getId()).stream()
                 .map(AttendanceResponse::from)

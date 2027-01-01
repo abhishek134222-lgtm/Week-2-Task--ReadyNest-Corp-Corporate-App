@@ -68,6 +68,9 @@ export function WorkSphereApp() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [meetingOpen, setMeetingOpen] = useState(false);
+  const [checkedIn, setCheckedIn] = useState<boolean | null>(null);
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [checkInError, setCheckInError] = useState('');
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<WsTask | null>(null);
@@ -88,7 +91,19 @@ export function WorkSphereApp() {
   async function loadWorkspace() {
     setLoading(true);
     setError('');
+    setCheckInError('');
     try {
+      const records = await api.myAttendance();
+      const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(
+        new Date()
+      );
+      const isCheckedInToday = records.some((r) => r.workDate === todayIst);
+      setCheckedIn(isCheckedInToday);
+      if (!isCheckedInToday) {
+        setLoading(false);
+        return;
+      }
+
       const [summaryData, tasksData, teamsData, workloadData, kudosData] = await Promise.all([
         api.dashboardSummary(),
         api.listTasks(),
@@ -102,9 +117,33 @@ export function WorkSphereApp() {
       setWorkloads(workloadData);
       setKudos(kudosData);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load WorkSphere workspace.');
+      if (err instanceof ApiError && err.status === 403) {
+        setCheckedIn(false);
+      } else {
+        setError(err instanceof ApiError ? err.message : 'Failed to load WorkSphere workspace.');
+      }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleCheckInAndOpen() {
+    setCheckingIn(true);
+    setCheckInError('');
+    try {
+      await api.checkIn();
+      pushToast({ title: 'Checked in for today', variant: 'success' });
+      await loadWorkspace();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        await loadWorkspace();
+        return;
+      }
+      setCheckInError(
+        err instanceof ApiError ? err.message : 'Unable to check in. Please try again.'
+      );
+    } finally {
+      setCheckingIn(false);
     }
   }
 
@@ -278,6 +317,58 @@ export function WorkSphereApp() {
   const canEditStatusInModal = Boolean(
     editingTask && editingTask.assignedToId && editingTask.assignedToId === user?.id
   );
+
+  if (checkedIn === null && loading) {
+    return (
+      <div className="ws-root flex items-center justify-center px-4">
+        <div className="ws-card p-6 sm:p-8 text-center text-sm ws-muted">
+          Checking today&apos;s attendance...
+        </div>
+      </div>
+    );
+  }
+
+  if (checkedIn === false) {
+    return (
+      <div className="ws-root flex items-center justify-center px-4 py-10">
+        <div className="ws-card w-full max-w-md p-6 sm:p-8 text-center space-y-5 shadow-lg ws-page-enter">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 flex items-center justify-center mx-auto">
+            <Clock className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-xl sm:text-2xl font-bold ws-text">Check-In Required</h1>
+            <p className="text-sm ws-muted">
+              You must check in for today before opening WorkSphere.
+            </p>
+          </div>
+          {checkInError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/60 px-3 py-2 text-xs text-red-700 dark:text-red-200"
+            >
+              {checkInError}
+            </div>
+          )}
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              disabled={checkingIn}
+              onClick={() => void handleCheckInAndOpen()}
+              className="ws-btn-primary flex-1 min-h-[42px] rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 cursor-pointer"
+            >
+              {checkingIn ? 'Checking in...' : 'Check In & Open WorkSphere'}
+            </button>
+            <Link
+              to={dashboardPath()}
+              className="min-h-[42px] inline-flex items-center justify-center rounded-lg border border-[var(--ws-border)] px-4 py-2 text-sm font-medium ws-text hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              Back
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ws-root">

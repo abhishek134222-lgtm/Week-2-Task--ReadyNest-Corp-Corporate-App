@@ -13,8 +13,6 @@ interface StoneSpec {
   deep: string;
   peak: string;
   glow: string;
-  fromX: string;
-  fromY: string;
   ringAngleDeg: number;
   icon: ReactNode;
 }
@@ -30,8 +28,6 @@ const STONES: StoneSpec[] = [
     deep: '#082F49',
     peak: '#E0F2FE',
     glow: 'rgba(56, 189, 248, 0.85)',
-    fromX: '-44vw',
-    fromY: '-38vh',
     ringAngleDeg: -90,
     icon: (
       <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6" fill="none" shapeRendering="geometricPrecision" aria-hidden="true">
@@ -52,8 +48,6 @@ const STONES: StoneSpec[] = [
     deep: '#422006',
     peak: '#FEFCE8',
     glow: 'rgba(250, 204, 21, 0.85)',
-    fromX: '44vw',
-    fromY: '-38vh',
     ringAngleDeg: -30,
     icon: (
       <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6" fill="none" shapeRendering="geometricPrecision" aria-hidden="true">
@@ -71,8 +65,6 @@ const STONES: StoneSpec[] = [
     deep: '#4C0519',
     peak: '#FFF1F2',
     glow: 'rgba(244, 63, 94, 0.88)',
-    fromX: '-48vw',
-    fromY: '0vh',
     ringAngleDeg: 150,
     icon: (
       <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6" fill="none" shapeRendering="geometricPrecision" aria-hidden="true">
@@ -92,8 +84,6 @@ const STONES: StoneSpec[] = [
     deep: '#3B0764',
     peak: '#FAF5FF',
     glow: 'rgba(168, 85, 247, 0.88)',
-    fromX: '48vw',
-    fromY: '0vh',
     ringAngleDeg: 30,
     icon: (
       <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6" fill="none" shapeRendering="geometricPrecision" aria-hidden="true">
@@ -112,8 +102,6 @@ const STONES: StoneSpec[] = [
     deep: '#043A36',
     peak: '#E4FFFA',
     glow: 'rgba(46, 230, 197, 0.88)',
-    fromX: '-44vw',
-    fromY: '38vh',
     ringAngleDeg: 90,
     icon: (
       <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6" fill="none" shapeRendering="geometricPrecision" aria-hidden="true">
@@ -131,8 +119,6 @@ const STONES: StoneSpec[] = [
     deep: '#431407',
     peak: '#FFF7ED',
     glow: 'rgba(251, 146, 60, 0.88)',
-    fromX: '44vw',
-    fromY: '38vh',
     ringAngleDeg: -150,
     icon: (
       <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6" fill="none" shapeRendering="geometricPrecision" aria-hidden="true">
@@ -146,7 +132,7 @@ const STONES: StoneSpec[] = [
 const CRYSTAL_OUTLINE =
   'polygon(38% 3%,63% 0%,79% 13%,96% 27%,91% 49%,100% 66%,77% 84%,58% 100%,33% 93%,12% 79%,0% 54%,9% 38%,5% 21%,24% 15%)';
 
-function FacetedGem({ stone }: { stone: StoneSpec }) {
+function FacetedGem({ stone, shimmerActive }: { stone: StoneSpec; shimmerActive: boolean }) {
   const facets = [
     {
       clip: 'polygon(24% 15%,38% 3%,63% 0%,68% 24%,43% 19%)',
@@ -191,12 +177,15 @@ function FacetedGem({ stone }: { stone: StoneSpec }) {
   ];
 
   return (
-    <div
-      style={{
-        filter: `drop-shadow(0 0 14px ${stone.glow}) drop-shadow(0 0 28px ${stone.color}66)`,
-      }}
-      className="relative w-14 h-[74px] sm:w-16 sm:h-[84px]"
-    >
+    <div className="relative w-14 h-[74px] sm:w-16 sm:h-[84px]">
+      {/* Pre-baked soft radial aura (no paint containment so it never clips into a box) */}
+      <span
+        aria-hidden="true"
+        style={{
+          background: `radial-gradient(circle, ${stone.glow} 0%, ${stone.color}55 38%, transparent 70%)`,
+        }}
+        className="pointer-events-none absolute -inset-6 rounded-full"
+      />
       <div className="relative w-full h-full">
         {facets.map((f, idx) => (
           <i
@@ -212,24 +201,35 @@ function FacetedGem({ stone }: { stone: StoneSpec }) {
         ))}
         {/* Etched language/skill icon centered directly inside the crystal */}
         <span className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-          <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/25 backdrop-blur-[1px] drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+          <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/25">
             {stone.icon}
           </span>
         </span>
-        <motion.b
-          aria-hidden="true"
-          animate={{ backgroundPosition: ['200% 0', '-50% 0'] }}
-          transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 20,
-            clipPath: CRYSTAL_OUTLINE,
-            backgroundImage: 'linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.6) 50%, transparent 60%)',
-            backgroundSize: '250% 100%',
-            backgroundRepeat: 'no-repeat',
-          }}
-        />
+        {shimmerActive && (
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 20,
+              clipPath: CRYSTAL_OUTLINE,
+              overflow: 'hidden',
+              pointerEvents: 'none',
+            }}
+          >
+            <motion.b
+              aria-hidden="true"
+              initial={{ x: '-160%' }}
+              animate={{ x: '260%' }}
+              transition={{ repeat: Infinity, duration: 3.0, ease: 'easeInOut', repeatDelay: 0.5 }}
+              className="absolute inset-y-0 left-0 w-1/2 will-change-transform"
+              style={{
+                backgroundImage: 'linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.55) 50%, transparent 80%)',
+                transform: 'skewX(-18deg)',
+              }}
+            />
+          </span>
+        )}
       </div>
     </div>
   );
@@ -245,21 +245,30 @@ function markIntroSeen() {
 
 export function InfinityLoader() {
   const reduced = useReducedMotion();
-  const [phase, setPhase] = useState<'converge' | 'charge' | 'blast' | 'done'>(() =>
-    reduced || hasSeenIntro() ? 'done' : 'converge'
+  const [phase, setPhase] = useState<'ready' | 'converge' | 'charge' | 'blast' | 'done'>(() =>
+    reduced || hasSeenIntro() ? 'done' : 'ready'
   );
 
   useEffect(() => {
     if (reduced || hasSeenIntro()) return;
 
-    const t1 = setTimeout(() => setPhase('charge'), 2400);
-    const t2 = setTimeout(() => setPhase('blast'), 3950);
+    // Wait two painted frames before starting motion so initial mount & clip-path
+    // layers finish compositing and the very first animated frame never stutters.
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setPhase('converge'));
+    });
+
+    const t1 = setTimeout(() => setPhase('charge'), 2280);
+    const t2 = setTimeout(() => setPhase('blast'), 3730);
     const t3 = setTimeout(() => {
       markIntroSeen();
       setPhase('done');
-    }, 4900);
+    }, 4930);
 
     return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
@@ -275,11 +284,14 @@ export function InfinityLoader() {
           initial={{ opacity: 1 }}
           animate={
             phase === 'blast'
-              ? { opacity: 0, scale: 1.06 }
+              ? { opacity: 0, scale: 1.05 }
               : { opacity: 1, scale: 1 }
           }
-          exit={{ opacity: 0, scale: 1.08 }}
-          transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+          exit={{ opacity: 0, scale: 1.06 }}
+          transition={{
+            duration: phase === 'blast' ? 1.15 : 0.6,
+            ease: [0.16, 1, 0.3, 1],
+          }}
           className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-[#050508] will-change-transform select-none"
         >
           {/* Ambient cosmic nebula glow centered */}
@@ -291,18 +303,21 @@ export function InfinityLoader() {
           {/* Dead-Center Convergence Core */}
           <motion.div
             aria-hidden="true"
+            initial={{ scale: 0.45, opacity: 0.18 }}
             animate={
-              phase === 'converge'
-                ? { scale: [0.4, 0.9], opacity: [0.15, 0.6] }
-                : phase === 'charge'
-                  ? { scale: [0.9, 1.8, 1.4], opacity: 1 }
-                  : { scale: 20, opacity: 0 }
+              phase === 'ready'
+                ? { scale: 0.45, opacity: 0.18 }
+                : phase === 'converge'
+                  ? { scale: 0.85, opacity: 0.55 }
+                  : phase === 'charge'
+                    ? { scale: 1.65, opacity: 0.98 }
+                    : { scale: 22, opacity: 0 }
             }
             transition={{
-              duration: phase === 'blast' ? 0.7 : 0.75,
-              ease: [0.22, 1, 0.36, 1],
+              duration: phase === 'blast' ? 1.05 : phase === 'charge' ? 1.35 : 1.75,
+              ease: phase === 'charge' ? [0.4, 0, 0.2, 1] : [0.16, 1, 0.3, 1],
             }}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-[radial-gradient(circle,#ffffff_0%,#38bdf8_28%,#a855f7_58%,transparent_78%)] blur-md"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-[radial-gradient(circle,#ffffff_0%,#38bdf8_28%,#a855f7_58%,transparent_78%)] blur-md will-change-transform"
           />
 
           {/* Multi-Ring Shockwave on Blast */}
@@ -310,17 +325,17 @@ export function InfinityLoader() {
             <>
               <motion.div
                 aria-hidden="true"
-                initial={{ scale: 0.15, opacity: 1 }}
-                animate={{ scale: 18, opacity: 0 }}
-                transition={{ duration: 0.74, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-4 border-white/85 shadow-[0_0_60px_rgba(56,189,248,0.95)]"
+                initial={{ scale: 0.15, opacity: 0.95 }}
+                animate={{ scale: 20, opacity: 0 }}
+                transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-4 border-white/85 shadow-[0_0_60px_rgba(56,189,248,0.95)] will-change-transform"
               />
               <motion.div
                 aria-hidden="true"
-                initial={{ scale: 0.12, opacity: 0.9 }}
-                animate={{ scale: 13, opacity: 0 }}
-                transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-2 border-[#34B295]"
+                initial={{ scale: 0.12, opacity: 0.85 }}
+                animate={{ scale: 15, opacity: 0 }}
+                transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-2 border-[#34B295] will-change-transform"
               />
             </>
           )}
@@ -329,15 +344,14 @@ export function InfinityLoader() {
           <motion.div
             animate={
               phase === 'charge'
-                ? { rotate: 180, scale: 0.72 }
+                ? { rotate: 180, scale: 0.78 }
                 : phase === 'blast'
-                  ? { rotate: 300, scale: 2.8, opacity: 0 }
+                  ? { rotate: 285, scale: 2.6, opacity: 0 }
                   : { rotate: 0, scale: 1 }
             }
             transition={{
-              duration: phase === 'blast' ? 0.95 : 1.35,
-              delay: phase === 'charge' ? 0.22 : 0,
-              ease: [0.22, 1, 0.36, 1],
+              duration: phase === 'blast' ? 1.1 : 1.45,
+              ease: phase === 'charge' ? [0.45, 0, 0.25, 1] : [0.16, 1, 0.3, 1],
             }}
             className="absolute left-1/2 top-1/2 will-change-transform"
           >
@@ -357,41 +371,50 @@ export function InfinityLoader() {
                     y: startY,
                     scale: 0.55,
                     opacity: 0,
-                    rotate: -30 + idx * 12,
+                    rotate: -28 + idx * 10,
                   }}
                   animate={
-                    phase === 'blast'
+                    phase === 'ready'
                       ? {
-                          x: Math.cos(rad) * 440,
-                          y: Math.sin(rad) * 440,
-                          scale: 1.45,
+                          x: startX,
+                          y: startY,
+                          scale: 0.55,
                           opacity: 0,
+                          rotate: -28 + idx * 10,
                         }
-                      : {
-                          x: targetX,
-                          y: targetY,
-                          scale: phase === 'charge' ? 1.08 : 1,
-                          opacity: 1,
-                          rotate: 0,
-                        }
+                      : phase === 'blast'
+                        ? {
+                            x: Math.cos(rad) * 460,
+                            y: Math.sin(rad) * 460,
+                            scale: 1.4,
+                            opacity: 0,
+                          }
+                        : {
+                            x: targetX,
+                            y: targetY,
+                            scale: phase === 'charge' ? 1.06 : 1,
+                            opacity: 1,
+                            rotate: 0,
+                          }
                   }
                   transition={{
-                    duration: phase === 'converge' ? 1.85 : 1.25,
-                    delay: phase === 'converge' ? idx * 0.06 : phase === 'charge' ? 0.22 : 0,
-                    ease: [0.22, 1, 0.36, 1],
+                    duration: phase === 'ready' ? 0 : phase === 'converge' ? 1.9 : phase === 'charge' ? 1.4 : 1.05,
+                    delay: phase === 'converge' ? idx * 0.04 : 0,
+                    ease: phase === 'charge' ? [0.45, 0, 0.25, 1] : [0.16, 1, 0.3, 1],
                   }}
+                  style={{ backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}
                   className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 will-change-transform"
                 >
-                  <FacetedGem stone={stone} />
+                  <FacetedGem stone={stone} shimmerActive={phase === 'converge' || phase === 'charge'} />
                   <motion.span
                     animate={
                       phase === 'converge'
                         ? { opacity: 1, y: 0, scale: 1 }
-                        : { opacity: 0, y: -4, scale: 0.72 }
+                        : { opacity: 0, y: -4, scale: 0.78 }
                     }
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                     style={{ color: stone.light }}
-                    className="text-[10px] font-bold tracking-[0.14em] uppercase whitespace-nowrap drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+                    className="text-[10px] font-bold tracking-[0.14em] uppercase whitespace-nowrap"
                   >
                     {stone.skill}
                   </motion.span>
@@ -402,15 +425,17 @@ export function InfinityLoader() {
 
           {/* Center ReadyNest Wordmark — squeezes and vanishes once stones are collected */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.88 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={
-              phase === 'converge'
-                ? { opacity: 0.9, scaleX: 1, scaleY: 1, filter: 'blur(0px)' }
-                : { opacity: 0, scaleX: 0.16, scaleY: 0.16, filter: 'blur(4px)' }
+              phase === 'ready'
+                ? { opacity: 0, scale: 0.9 }
+                : phase === 'converge'
+                  ? { opacity: 0.92, scaleX: 1, scaleY: 1 }
+                  : { opacity: 0, scaleX: 0.25, scaleY: 0.25 }
             }
             transition={{
-              duration: phase === 'converge' ? 0.55 : 0.45,
-              ease: [0.22, 1, 0.36, 1],
+              duration: phase === 'ready' ? 0 : phase === 'converge' ? 0.65 : 0.55,
+              ease: [0.16, 1, 0.3, 1],
             }}
             className="pointer-events-none relative z-10 text-center will-change-transform"
           >

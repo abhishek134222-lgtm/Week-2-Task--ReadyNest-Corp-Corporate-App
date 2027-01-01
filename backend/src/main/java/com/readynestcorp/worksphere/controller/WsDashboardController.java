@@ -4,6 +4,7 @@ import com.readynestcorp.security.CustomUserDetails;
 import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsAssigneeWorkloadResponse;
 import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsDashboardSummaryResponse;
 import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsMemberSummary;
+import com.readynestcorp.worksphere.service.WsCheckInGuard;
 import com.readynestcorp.worksphere.service.WsDashboardService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,25 +20,30 @@ import java.util.List;
 public class WsDashboardController {
 
     private final WsDashboardService dashboardService;
+    private final WsCheckInGuard checkInGuard;
 
-    public WsDashboardController(WsDashboardService dashboardService) {
+    public WsDashboardController(WsDashboardService dashboardService, WsCheckInGuard checkInGuard) {
         this.dashboardService = dashboardService;
+        this.checkInGuard = checkInGuard;
     }
 
     @GetMapping("/dashboard/summary")
     public WsDashboardSummaryResponse summary(@AuthenticationPrincipal CustomUserDetails principal) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return dashboardService.getSummary(principal.getUser());
     }
 
     @GetMapping("/workload")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public List<WsAssigneeWorkloadResponse> workload(@AuthenticationPrincipal CustomUserDetails principal) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return dashboardService.getWorkload(principal.getUser());
     }
 
     @GetMapping("/assignees")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public List<WsMemberSummary> assignees(@AuthenticationPrincipal CustomUserDetails principal) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return dashboardService.getAssignees(principal.getUser());
     }
 
@@ -46,6 +52,7 @@ public class WsDashboardController {
             @PathVariable Long projectId,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return dashboardService.getProjectMembers(projectId, principal.getUser());
     }
 }

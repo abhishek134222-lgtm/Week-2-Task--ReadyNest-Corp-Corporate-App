@@ -42,13 +42,19 @@ export function ParallaxPageHeader({
   );
 }
 
-export function PublicLayout({ children }: { children: ReactNode }) {
+export function PublicLayout({
+  children,
+  hideFooter = false,
+}: {
+  children: ReactNode;
+  hideFooter?: boolean;
+}) {
   return (
     <div className="min-h-screen flex flex-col bg-[#ffffff] text-[#0a0a0a] dark:bg-[#0a0a0a] dark:text-slate-100">
       <ScrollProgressBar />
       <NavbarDock />
       <main className="flex-1">{children}</main>
-      <Footer />
+      {!hideFooter && <Footer />}
     </div>
   );
 }

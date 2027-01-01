@@ -1,5 +1,5 @@
 import { apiFetch } from '../lib/api';
-import type { Project, ProjectStatus, Team } from '../types';
+import type { AttendanceRecord, Project, ProjectStatus, Team } from '../types';
 import type {
   WsAssigneeWorkload,
   WsDashboardSummary,
@@ -19,6 +19,14 @@ export function createWorkSphereApi(token: string | null) {
     assignees: () => apiFetch<WsMemberSummary[]>('/api/worksphere/assignees', { token }),
     projectMembers: (projectId: number) =>
       apiFetch<WsMemberSummary[]>(`/api/worksphere/projects/${projectId}/members`, { token }),
+
+    myAttendance: () => apiFetch<AttendanceRecord[]>('/api/attendance/me', { token }),
+    checkIn: (notes?: string) =>
+      apiFetch<AttendanceRecord>('/api/attendance/check-in', {
+        method: 'POST',
+        token,
+        body: JSON.stringify(notes ? { notes } : {}),
+      }),
 
     listTeams: () => apiFetch<Team[]>('/api/teams', { token }),
     listProjects: () => apiFetch<Project[]>('/api/projects', { token }),

@@ -3,24 +3,35 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import {
+  ApiError,
   apiFetch,
-  loginWithRetry,
+  loginOnce,
   setUnauthorizedHandler,
   startBackgroundHealthPing,
+  waitForBackendReady,
   type ServerStatus,
 } from '../lib/api';
 import type { AuthResponse, Role, User } from '../types';
+
+export interface LoginOptions {
+  onWaitingForServer?: (attempt: number, nextDelayMs: number) => void;
+  onStatusChange?: (status: ServerStatus) => void;
+  signal?: AbortSignal;
+}
 
 interface AuthContextValue {
   user: User | null;
   token: string | null;
   loading: boolean;
   serverStatus: ServerStatus;
-  login: (email: string, password: string, onRetry?: (attempt: number) => void) => Promise<User>;
+  healthAttempt: number;
+  retryServerCheck: () => void;
+  login: (email: string, password: string, options?: LoginOptions) => Promise<User>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   dashboardPath: (role?: Role) => string;
@@ -47,6 +58,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [serverStatus, setServerStatus] = useState<ServerStatus>('checking');
+  const [healthAttempt, setHealthAttempt] = useState<number>(0);
+  const [healthCheckId, setHealthCheckId] = useState<number>(0);
+  const serverStatusRef = useRef<ServerStatus>('checking');
+
+  useEffect(() => {
+    serverStatusRef.current = serverStatus;
+  }, [serverStatus]);
 
   const logout = useCallback(() => {
     localStorage.removeItem('rnc_token');
@@ -61,7 +79,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout]);
 
   useEffect(() => {
-    return startBackgroundHealthPing(setServerStatus);
+    setHealthAttempt(0);
+    return startBackgroundHealthPing(
+      (status) => {
+        serverStatusRef.current = status;
+        setServerStatus(status);
+      },
+      (attempt) => {
+        setHealthAttempt(attempt);
+      }
+    );
+  }, [healthCheckId]);
+
+  const retryServerCheck = useCallback(() => {
+    setHealthCheckId((id) => id + 1);
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -85,8 +116,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [token, user, refreshUser]);
 
   const login = useCallback(
-    async (email: string, password: string, onRetry?: (attempt: number) => void): Promise<User> => {
-      const res = await loginWithRetry<AuthResponse>(email, password, onRetry);
+    async (email: string, password: string, options?: LoginOptions): Promise<User> => {
+      // Ensure backend is ready via GET /api/health before sending credentials once.
+      if (serverStatusRef.current !== 'ready') {
+        const ready = await waitForBackendReady({
+          onStatus: (status) => {
+            serverStatusRef.current = status;
+            setServerStatus(status);
+            options?.onStatusChange?.(status);
+          },
+          onAttempt: (attempt, nextDelayMs) => {
+            setHealthAttempt(attempt);
+            options?.onWaitingForServer?.(attempt, nextDelayMs);
+          },
+          signal: options?.signal,
+        });
+
+        if (!ready) {
+          throw new ApiError(
+            'Backend server is currently unavailable. Please wait a moment and try again.',
+            0,
+            { isNetworkError: true, isTimeout: true }
+          );
+        }
+      }
+
+      let res: AuthResponse;
+      try {
+        // Submit credentials strictly once — never re-POST during cold starts.
+        res = await loginOnce<AuthResponse>(email, password, options?.signal);
+      } catch (err) {
+        if (err instanceof ApiError && err.isNetworkError) {
+          serverStatusRef.current = 'waking';
+          setServerStatus('waking');
+          setHealthCheckId((id) => id + 1);
+        }
+        throw err;
+      }
+
       localStorage.setItem('rnc_token', res.token);
       localStorage.setItem('rnc_user', JSON.stringify(res.user));
       setToken(res.token);
@@ -103,6 +170,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         loading,
         serverStatus,
+        healthAttempt,
+        retryServerCheck,
         login,
         logout,
         refreshUser,

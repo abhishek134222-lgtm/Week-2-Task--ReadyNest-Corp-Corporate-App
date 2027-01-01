@@ -5,6 +5,7 @@ import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsTaskHistoryResponse;
 import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsTaskRequest;
 import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsTaskResponse;
 import com.readynestcorp.worksphere.dto.WorkSphereDtos.WsTaskStatusRequest;
+import com.readynestcorp.worksphere.service.WsCheckInGuard;
 import com.readynestcorp.worksphere.service.WsTaskService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -22,9 +23,11 @@ import java.util.List;
 public class WsTaskController {
 
     private final WsTaskService taskService;
+    private final WsCheckInGuard checkInGuard;
 
-    public WsTaskController(WsTaskService taskService) {
+    public WsTaskController(WsTaskService taskService, WsCheckInGuard checkInGuard) {
         this.taskService = taskService;
+        this.checkInGuard = checkInGuard;
     }
 
     @GetMapping
@@ -32,6 +35,7 @@ public class WsTaskController {
             @RequestParam(required = false) Long projectId,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return taskService.listForUser(principal.getUser(), projectId);
     }
 
@@ -46,6 +50,7 @@ public class WsTaskController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return taskService.findHistoryForUser(principal.getUser(), page, size, search, projectId, assigneeId, from, to);
     }
 
@@ -54,6 +59,7 @@ public class WsTaskController {
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return taskService.getById(id, principal.getUser());
     }
 
@@ -63,6 +69,7 @@ public class WsTaskController {
             @Valid @RequestBody WsTaskRequest request,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(taskService.create(request, principal.getUser()));
     }
@@ -74,6 +81,7 @@ public class WsTaskController {
             @Valid @RequestBody WsTaskRequest request,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return taskService.update(id, request, principal.getUser());
     }
 
@@ -83,6 +91,7 @@ public class WsTaskController {
             @Valid @RequestBody WsTaskStatusRequest request,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         return taskService.updateStatus(id, request.status(), principal.getUser());
     }
 
@@ -93,6 +102,7 @@ public class WsTaskController {
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
+        checkInGuard.requireCheckedIn(principal.getUser());
         taskService.delete(id, principal.getUser());
     }
 }
